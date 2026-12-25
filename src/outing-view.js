@@ -1,3 +1,4 @@
+import { floor, rooms, step } from './clock.js'
 import { stations, rise } from './storm.js'
 import { winterSet } from './winter-art.js'
 import { rainStart } from './rain.js'
@@ -44,7 +45,7 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
       dusk,
       cold ? 1 - mix : s?.id === 3 ? ease(s.sky / 4.22) : 0,
       mix,
-      s?.id === 5 ? 1 - s.weather : cold ? s.ending : 0,
+      s?.id === 6 ? 0 : s?.id === 5 ? 1 - s.weather : cold ? s.ending : 0,
       s?.t ?? clock,
       s?.weather ?? 0,
     )
@@ -262,7 +263,66 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     environment(s, target.x, clock, dt)
     present(scene, eye.distanceTo(target), yard || viaduct ? 0.19 : 0.61)
   }
+  function workshopView(s, dt, camera, present, snap, clock) {
+    const { p, t, stage, height, ending } = s
+    const crossing = stage === 'cams',
+      inside = stage === 'inside',
+      walk = inside || stage === 'hall'
+    actors.position.set(...line)
+    hat.visible = false
+    friend.hat.visible = true
+    robot.animate(p, t, s.m, s.wave, 0, false)
+    shadow.visible = p.ground
+    shadow.position.set(p.x, height + 0.013, p.z)
+    shadow.material.opacity = 0.68
+    const path = Math.min(1, Math.max(0, (s.ax - rooms[2]) / 9.36))
+    a.position.set(
+      s.ax,
+      floor + 6 * step * path,
+      -1.364 * ease((s.ax - rooms[2] + 1.33) / 1.29) * (1 - ease((s.ax - rooms[2] - 9.36) / 1.29)),
+    )
+    a.rotation.y = 0.96 - 0.53 * s.weather - 0.54 * ending + 0.036 * sin(t * 3)
+    friend.animate(
+      t,
+      dt,
+      s.pace,
+      stage === 'ontime' ? s.wave : s.celebrate,
+      0,
+      -0.21,
+      0,
+      stage === 'ontime',
+    )
+    let x = rooms[s.job],
+      y = height + 1.58,
+      h = 0.344,
+      d = 7.99
+    if (walk) {
+      x = p.x + 0.417 - (inside ? 0.607 * s.weather : 0)
+      y = height + 1.35
+      h = 0.353 - 0.587 * s.weather
+      d = 7.5
+    } else if (crossing) {
+      x = p.x + 0.73
+      y = height + 0.44
+      d = 4.89
+      h = 5.68
+    } else if (s.job === 4) {
+      x -= 0.149
+      y = height + 1.8
+      d = 8.62 - 0.79 * ending
+      h = 0.26 - 0.56 * ending
+    }
+    const f = snap ? 1 : 1 - Math.exp(-dt * (crossing ? 4.37 : 5.52))
+    const aspect = Math.max(1, 1.62 / camera.aspect)
+    target.lerp(vec(x, y, 0).add(actors.position), f)
+    eye.lerp(vec(x + 0.12, y + h * (crossing ? aspect : 1), d * aspect).add(actors.position), f)
+    camera.position.copy(eye)
+    camera.lookAt(target)
+    environment(s, target.x, clock, dt)
+    present(scene, eye.distanceTo(target), 0.39)
+  }
   function draw(s, dt, camera, present, snap, clock) {
+    if (s.id === 6) return workshopView(s, dt, camera, present, snap, clock)
     if (s.id === 5) return stormView(s, dt, camera, present, snap, clock)
     if (s.id === 4) return snowView(s, dt, camera, present, snap, clock)
     if (s.id === 3) return evening(s, dt, camera, present, snap, clock)

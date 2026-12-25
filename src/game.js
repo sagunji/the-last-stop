@@ -1,3 +1,5 @@
+import { repair, names as repairNames, clockTick, clockGuide, floor, door } from './clock.js'
+import { clockPick } from './clock-art.js'
 import { stormNames, stormStart, stormTick, stormGuide } from './storm.js'
 import { snowNames, snowfall, winterTick, winterGuide } from './snow.js'
 import { rainStart, rainGuide, rainTick, names } from './rain.js'
@@ -71,13 +73,15 @@ const route = createView(scene, actors, robot, friend, contact, target, cam, sta
 function visit(id, checkpoint = 0) {
   snap = true
   outing =
-    id === 5
-      ? stormStart(checkpoint)
-      : id === 4
-        ? snowfall(checkpoint)
-        : id === 3
-          ? rainStart(checkpoint)
-          : start(id)
+    id === 6
+      ? repair(checkpoint)
+      : id === 5
+        ? stormStart(checkpoint)
+        : id === 4
+          ? snowfall(checkpoint)
+          : id === 3
+            ? rainStart(checkpoint)
+            : start(id)
   phase = 6
   t = 0
   $('photo').hidden = true
@@ -85,6 +89,13 @@ function visit(id, checkpoint = 0) {
   pause(false)
 }
 function section(id) {
+  document.body.classList.toggle('clockwork', id === 6)
+  if (id === 6) {
+    $('title').textContent = repairNames[outing.job]
+    $('help').innerHTML =
+      'Tap the machinery or use arrows and F · Hold Space to jump<br>Q undoes a move · H helps · R retries · Esc resumes'
+    return
+  }
   if (id === 5) {
     $('title').textContent = stormNames[outing.job]
     $('help').innerHTML =
@@ -127,6 +138,7 @@ function printPhoto() {
   $('save').hidden = false
 }
 function reset(start = false) {
+  document.body.classList.remove('clockwork')
   outing = null
   route.reset()
   $('photo').hidden = true
@@ -173,6 +185,14 @@ function pause(state) {
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
   paused = state
   if (outing?.id >= 4) {
+    if (outing.id === 6) {
+      outing.queue = []
+      outing.planned = false
+      outing.nextLane = null
+      outing.auto = false
+      outing.heldDir = -1
+      outing.buffer = 0
+    }
     outing.direction = -1
     outing.undo = outing.hintKey = false
   }
@@ -224,6 +244,62 @@ for (const [i, name] of stormNames.entries()) {
   button.onclick = () => visit(5, i)
   $('blizzard').append(button)
 }
+function twoTaps() {
+  visit(5, 4)
+  Object.assign(outing, {
+    level: 8,
+    height: floor,
+    stage: 'chime',
+    age: 1.37,
+    ending: 0.267,
+    ax: door - 2.06,
+  })
+  outing.p.y = floor
+}
+$('twoTaps').onclick = twoTaps
+for (const [i, name] of repairNames.entries()) {
+  const button = document.createElement('button')
+  button.textContent = name
+  button.onclick = () => visit(6, i)
+  $('repairs').append(button)
+}
+function queueClock(key) {
+  if (outing.queue.length < 8) outing.queue.push(key)
+}
+function tapPart(e) {
+  if (outing?.id !== 6 || paused || e.button !== 0) return
+  const s = outing
+  if (['inside', 'hall'].includes(s.stage)) {
+    s.auto = !s.auto
+    return
+  }
+  const hit = clockPick(
+    s,
+    camera,
+    actors.position,
+    (e.clientX * 2) / innerWidth - 1,
+    1 - (e.clientY * 2) / innerHeight,
+  )
+  if (hit >= 0) queueClock(s.stage === 'twins' ? { direction: hit } : { pick: hit })
+}
+renderer.domElement.addEventListener('pointerdown', tapPart)
+$('keys').addEventListener('pointerdown', (e) => {
+  if (outing?.id !== 6 || paused) return
+  const key =
+    e.target.closest('kbd')?.textContent ??
+    e.target.closest('span')?.querySelector('kbd:only-child')?.textContent
+  if (!key) return
+  wake()
+  if ('↑→↓←'.includes(key)) {
+    if (outing.stage === 'inside' || outing.stage === 'hall') outing.auto = !outing.auto
+    else queueClock({ direction: '↑→↓←'.indexOf(key) })
+  }
+  if (key === 'H') queueClock({ hint: true })
+  if (key === 'Q') queueClock({ undo: true })
+  if (key === 'F') queueClock({ action: true })
+  if (key === 'Space') queueClock({ jump: true, plan: true })
+  if (key === 'Enter') reset(true)
+})
 function savePhoto() {
   if (!$('photo').hasAttribute('src')) return
   const link = document.createElement('a')
@@ -264,7 +340,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (e.code === 'Enter') {
     e.preventDefault()
-    if (outing?.stage === 'balcony') reset(true)
+    if (outing?.stage === 'ontime') reset(true)
     return
   }
   if (outing) {
@@ -286,6 +362,18 @@ addEventListener('keydown', (e) => {
         ['ArrowDown', 'KeyS'],
         ['ArrowLeft', 'KeyA'],
       ].findIndex((list) => list.includes(e.code))
+      if (outing.id === 6) {
+        input.add(e.code)
+        if (dir >= 0) {
+          queueClock({ direction: dir })
+          outing.auto = false
+        }
+        if (e.code === 'KeyF') queueClock({ action: true })
+        if (e.code === 'Space') queueClock({ jump: true })
+        if (e.code === 'KeyQ') queueClock({ undo: true })
+        if (e.code === 'KeyH') queueClock({ hint: true })
+        return
+      }
       if (dir >= 0) outing.direction = dir
       if (e.code === 'KeyQ') outing.undo = true
       if (e.code === 'KeyH') outing.hintKey = true
@@ -324,14 +412,39 @@ function tick() {
       if (outing.stage === 'together' && outing.age >= 3.4) {
         outing = stormStart(0, outing)
       }
-      const updateCold = outing.id === 5 ? stormTick : winterTick
-      updateCold(
-        outing,
-        { ...keys, direction: outing.direction ?? -1, undo: outing.undo, hint: outing.hintKey },
-        sound,
-      )
-      outing.direction = -1
-      outing.undo = outing.hintKey = false
+      if (outing.stage === 'balcony' && (outing.age >= 2.46 || keys.x > 0)) {
+        outing = repair(0, outing)
+        section(6)
+      }
+      if (outing.id === 6) {
+        const heldDir = [
+          held('W', 'Up'),
+          held('D', 'Right'),
+          held('S', 'Down'),
+          held('A', 'Left'),
+        ].findIndex(Boolean)
+        clockTick(
+          outing,
+          {
+            ...keys,
+            x: outing.auto ? 1 : keys.x,
+            direction: -1,
+            pick: -1,
+            heldDir,
+            ...outing.queue.shift(),
+          },
+          sound,
+        )
+      } else {
+        const updateCold = outing.id === 5 ? stormTick : winterTick
+        updateCold(
+          outing,
+          { ...keys, direction: outing.direction ?? -1, undo: outing.undo, hint: outing.hintKey },
+          sound,
+        )
+        outing.direction = -1
+        outing.undo = outing.hintKey = false
+      }
       if (job !== outing.job) section(outing.id)
     } else if (outing.id === 3 && outing.stage === 'shelter' && outing.age > 2.35) {
       outing = snowfall(0, outing)
@@ -577,14 +690,27 @@ function hud(goal, keys) {
   if (goal !== lastGoal) {
     $('goal').textContent = lastGoal = goal
   }
-  if (keys.join() !== lastControls) {
-    lastControls = keys.join()
+  const signature = (outing?.id === 6 ? 'clock' : '') + keys.join()
+  if (signature !== lastControls) {
+    lastControls = signature
+    if (outing?.id === 6) {
+      $('keys').innerHTML = keys
+        .map((label) => {
+          const [key, ...words] = label.split(' ')
+          const buttons = /^[←↑→↓]+$/.test(key) ? Array.from(key) : [key]
+          return (
+            '<span>' + buttons.map((k) => '<kbd>' + k + '</kbd>').join('') + words.join(' ') + '</span>'
+          )
+        })
+        .join('')
+      return
+    }
     $('keys').innerHTML = keys.map((x) => '<span><kbd>' + x.replace(' ', '</kbd>') + '</span>').join('')
   }
 }
 function draw(delta) {
   const storm = outing?.id === 3
-  wind(outing?.id === 5 ? outing.weather : 0)
+  wind(outing?.id >= 5 ? outing.weather : 0)
   rainfall(storm ? clamp(outing.sky / 3) * (1 - 0.77 * clamp((outing.p.x - 42.6) / 1.2)) : 0)
   if (outing) {
     station.train.visible = station.chalk.visible = station.boostMark.visible = false
@@ -595,13 +721,15 @@ function draw(delta) {
     $('tag').style.opacity = 0
     $('menu').style.opacity = 1
     hud(
-      ...(outing.id === 5
-        ? stormGuide(outing)
-        : outing.id === 4
-          ? winterGuide(outing)
-          : storm
-            ? rainGuide(outing, $('photo').hasAttribute('src'))
-            : guide(outing)),
+      ...(outing.id === 6
+        ? clockGuide(outing)
+        : outing.id === 5
+          ? stormGuide(outing)
+          : outing.id === 4
+            ? winterGuide(outing)
+            : storm
+              ? rainGuide(outing, $('photo').hasAttribute('src'))
+              : guide(outing)),
     )
     $('photo').classList.toggle('filed', outing.stage === 'print' && outing.age > 3.17)
     if (outing.stage === 'print') {
@@ -720,6 +848,7 @@ function frame(now) {
   advance(delta)
   requestAnimationFrame(frame)
 }
+if (location.hash === '#clock') twoTaps()
 if (location.hash === '#storm') northernLights()
 if (location.hash === '#snow') firstSnow()
 if (location.hash === '#photo') $('photograph').click()

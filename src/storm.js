@@ -538,7 +538,7 @@ export function stormGuide(s) {
         [],
       ],
       chime: ['', []],
-      balcony: ['Two taps from inside the clock…', ['F Wave together', 'Enter Play again']],
+      balcony: ['Two taps from inside the clock…', ['→ Go inside', 'F Wave']],
     }[stage]
   return [s.notice ? s.hint : info[0], info[1]]
 }

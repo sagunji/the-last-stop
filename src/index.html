@@ -142,7 +142,7 @@
     body:not(:has(#photo:not([hidden]))) canvas {
       transition: none;
     }
-    #pause #evening, #pause #winter, #pause #blizzard {
+    #pause #evening, #pause #winter, #pause #blizzard, #pause #repairs {
       margin-top: 1em;
     }
     #pause #adventures button,
@@ -150,6 +150,16 @@
       padding: 0.72em 1.14em;
       margin: 0.27em;
     }
+    .clockwork #keys span:has(kbd) {pointer-events:auto;cursor:pointer;padding:.32em .6em;background:#1813199e;border-radius:.45em;}
+    .clockwork #keys {gap:.72em;margin-top:.65em;flex-wrap:wrap}
+    .clockwork #keys kbd {padding:.34em .55em;}
+    .clockwork #keys kbd:hover, .clockwork #keys kbd:active {background:#93603d;color:white}
+    .clockwork #keys span:has(kbd + kbd) {cursor:default}
+    .clockwork #keys kbd {cursor:pointer}
+    .clockwork #hud {bottom:3.6%}
+    .clockwork canvas {touch-action:none}
+    .clockwork #shade {pointer-events:none}
+    .clockwork #goal {font-size:clamp(16px,2vw,28px)}
     #pause > div {
       max-width: 96vw;
     }
@@ -221,6 +231,7 @@
           <div id="evening"><small>THE RAINY EVENING</small></div>
           <div id="winter"><small>THE FIRST SNOW</small><button id="snowfall">First flakes</button></div>
           <div id="blizzard"><small>THE SNOWSTORM</small><button id="northern">Northern lights</button></div>
+          <div id="repairs"><small>INSIDE THE CLOCK</small><button id="twoTaps">Two taps inside</button></div>
         </div>
       </div>
     </div>

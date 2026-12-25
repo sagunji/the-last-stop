@@ -33,7 +33,7 @@ const fire = lit(3.3, 1.68, 0.4),
   warm = lit(1.61, 0.65, 0.16),
   mirror = lit(0.61, 1.59, 2.45)
 const [hut, start, yard, shop, tower] = stations
-function star(g, x, y, z, size) {
+export function star(g, x, y, z, size) {
   const shape = new T.Shape()
   for (let i = 0; i < 10; i++) {
     const a = (i * PI) / 5,
@@ -44,7 +44,7 @@ function star(g, x, y, z, size) {
   shape.closePath()
   return mesh(g, new T.ShapeGeometry(shape), fire, x, y, z)
 }
-function wheel(g, r, m, count = 12) {
+export function wheel(g, r, m, count = 12) {
   const o = group(g)
   halo(o, m, 0, 0, 0, r * 0.78, r * 0.124)
   for (let i = 0; i < count; i++) {
@@ -410,13 +410,14 @@ export function stormSet(parent) {
   scene.position.y = high
   const wind = spindrift(scene),
     idle = stormStart()
+  const balcony = Object.assign(stormStart(4), { stage: 'balcony', level: 8, ending: 1 })
   scene.visible = false
   return (s, delta) => {
     scene.visible = !!s && s.p.x > 104
     if (!scene.visible) return
-    const state = s.id === 5 ? s : idle
+    const state = s.id === 6 ? balcony : s.id === 5 ? s : idle
     for (const draw of set) draw(state, delta)
-    wind(s.id === 5 ? s : null)
+    wind(s.id === 5 || (s.id === 6 && s.weather > 0) ? s : null)
   }
 }
 export function stormRobin(s) {

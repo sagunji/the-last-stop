@@ -1,3 +1,4 @@
+import { workshop, clockBird } from './clock-art.js'
 import { stormSet, stormRobin } from './storm-art.js'
 import * as T from 'three'
 import { group, vec, add, paint, mesh, box, oval, cyl, brass, iron, PI, sin, cos } from './art.js'
@@ -321,7 +322,7 @@ function snowflakes(scene) {
   return (s) => {
     snowfalls.visible = !!s
     if (!s) return
-    snowfalls.material.opacity = 0.84 * ease((s.season - 0.48) / 2.49)
+    snowfalls.material.opacity = (s.id === 6 ? s.weather : 1) * 0.84 * ease((s.season - 0.48) / 2.49)
     for (let i = 0; i < 1032; i++) {
       const x = fract(i * 0.34451),
         speed = 0.33 + 0.61 * fract(i * 0.65374)
@@ -422,6 +423,7 @@ export function winterSet(parent, cap) {
   const light = add(parent, new T.PointLight(0xffb565, 0, 4.45, 1.54))
   const gleam = glow(scene, 0, 0, 0, 0.79, 0xffb33d, 0.33)
   const gale = stormSet(parent)
+  const inside = workshop(parent)
   const summit = snowfall(4)
   summit.ending = 1
   const resting = snowfall()
@@ -431,20 +433,25 @@ export function winterSet(parent, cap) {
     scene.visible = x > 71
     light.intensity = s ? 2.41 * ease(s.season / 2.39) : 0
     gale(s, delta)
+    inside(s, delta)
     if (!scene.visible) return
     weather(s)
     bird.o.visible = gleam.visible = !!s
-    controls.forEach((f) => f(s?.id === 5 ? summit : (s ?? resting)))
+    controls.forEach((f) => f(s?.id >= 5 ? summit : (s ?? resting)))
     if (!s) return
     const { stage, t, age, p, job } = s
     light.position.set(p.x + 0.91, s.height + 1.18, 1.271)
+    light.color.setHex(s.id === 6 ? 0xffc279 : 0xffb565)
+    if (s.id === 6) light.intensity += 1.38 * (1 - s.weather)
     const o = bird.o
     let tx = p.x + 0.96,
       ty = s.height + 1.48,
       tz = -0.29,
       fly = 1,
       turn = -0.56
-    if (s.id === 5) {
+    if (s.id === 6) {
+      ;[tx, ty, tz] = clockBird(s)
+    } else if (s.id === 5) {
       ;[tx, ty, tz] = stormRobin(s)
       if (stage === 'squall') {
         fly = s.weather
@@ -495,7 +502,7 @@ export function winterSet(parent, cap) {
       fly = 1 - v
     }
     wanted.set(tx, ty, tz)
-    const perchWeight = s.id === 5 ? 1 - s.weather : s.ending
+    const perchWeight = s.id === 6 ? 0 : s.id === 5 ? 1 - s.weather : s.ending
     if (perchWeight) {
       // Settle back onto the same cap the robin landed on inside the shed.
       const perch = parent.worldToLocal(cap.localToWorld(vec(0, 0.615, 0)))

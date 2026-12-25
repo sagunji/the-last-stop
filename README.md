@@ -1,6 +1,6 @@
 # The Last Stop
 
-[**Play The Last Stop**](https://sagunji.github.io/the-last-stop/) · [Start at the northern lights](https://sagunji.github.io/the-last-stop/#storm) · [Download the offline game](https://github.com/sagunji/the-last-stop/raw/refs/heads/main/docs/index.html)
+[**Play The Last Stop**](https://sagunji.github.io/the-last-stop/) · [Go inside the clock](https://sagunji.github.io/the-last-stop/#clock) · [Start at the northern lights](https://sagunji.github.io/the-last-stop/#storm) · [Download the offline game](https://github.com/sagunji/the-last-stop/raw/refs/heads/main/docs/index.html)
 
 Pip is a tiny railway robot with a red scarf, a springy antenna and a habit of waving at every train. Help him and Arthur keep Larch Station running through autumn, rain and a gathering snowstorm.
 
@@ -12,7 +12,7 @@ Play in a desktop browser with WebGL 2 and a keyboard. Press **F** to wave to Ar
 
 The journey runs from the morning train to the clock tower above Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. As the northern lights fade, a blizzard sweeps across the valley and the light on the clock tower goes out.
 
-Press **Escape** to pause, resume, save a photograph, or choose a replay point. **The photograph** takes you to the lookout before the first drops. **First flakes** takes you to the three friends in the shed just before the snowfall. **Northern lights** starts at the summit just before the storm. Each of the fifteen puzzles from the rainy evening through the blizzard has its own replay button. **R** restarts the current puzzle. At the end, **Enter** starts the whole game again.
+Press **Escape** to pause, resume, save a photograph, or choose a replay point. **The photograph** takes you to the lookout before the first drops. **First flakes** takes you to the three friends in the shed just before the snowfall. **Northern lights** starts at the summit just before the storm. **Two taps inside** picks up on the tower balcony. Each of the twenty puzzles from the rainy evening through the clock repair has its own replay button. **R** restarts the current puzzle. At the end, **Enter** starts the whole game again.
 
 ### Catch That Cap
 
@@ -62,7 +62,21 @@ Head right after each puzzle. Tap the indicated keys once per move. **H** gives 
 | The Brass Winch | Move the stack to spindle 3. Select with Left or Right. F lifts or sets down the top gear. Only smaller gears can rest on larger ones. Q cancels a lift or undoes a transfer. |
 | The Clock Tower | Watch the step beside the robin. Tap Space when its edge turns green. Arthur can lower and hold the next moving step twice with F. H toggles slower motion. |
 
-On the clock balcony, F makes the friends wave together. Enter returns to the morning platform. The clock mechanism is still waiting for them inside.
+Two taps sound behind the clock face. Head right along the balcony to find out what made them.
+
+### Inside the Clock
+
+Hold Right or D to walk to the next repair. You can also click the walkway once to start walking and again to stop. Pip pauses at each mechanism. Release the movement key before making your first selection. Tap the machinery directly or use the controls along the bottom of the screen.
+
+| Repair | What to do |
+| --- | --- |
+| The Tapping Train | Swap the red and blue engines. Red moves right, blue moves left. Slide forward one space or hop over one engine into the gap. Click an engine or select with Left and Right and press F. |
+| Winding Room | Point all three hands straight up. The brass plates show which two dials turn with each wheel. Plus turns clockwise and minus turns counterclockwise. Click a wheel or select with Left and Right and press F. |
+| The Oil Run | Line up with each drop using Up and Down. Hold Space to jump when the piston lowers. You can also click the next piston to queue its jump. |
+| Twin Tracks | Guide both engines to the stars with the arrows. Blue reverses horizontal moves. Use the blocks to stop one engine while the other keeps rolling. You can also click beside either engine to steer it. |
+| The First Tick | Press F or Space, or click, when the pendulum enters the ring. Find all five beats. A miss keeps your earlier catches. |
+
+**Q** undoes a move on the train, wheel and track puzzles. **H** gives a hint or toggles slow motion on the pistons and pendulum. **R** retries just that repair. When the clock starts ticking, F makes the trio wave together and Enter returns to the morning platform.
 
 ### Morning controls
 
@@ -90,7 +104,7 @@ With Node 22 and npm, run these commands in this directory.
 - `npm ci` installs the pinned dependencies.
 - `npm run build` bundles the renderer, scene data, audio, controls and UI into identical files at `Good Morning Larch.html` for local play and `docs/index.html` for GitHub Pages. Commit the updated Pages file with gameplay changes.
 - `npm test` runs the controller tests.
-- `npm run check` uses an installed desktop Chrome to play through the full chapter, verify the handoffs through the clock tower ascent, check puzzle replay and pause during the boarding jump, capture stills in `checks/` and smoke-test normal playback. The deterministic playthrough uses the same controller with a manually advanced clock.
+- `npm run check` uses an installed desktop Chrome to play through the full chapter, verify the handoffs through all five clock repairs, check puzzle replay and pause during the boarding jump, capture stills in `checks/` and smoke-test normal playback. The deterministic playthrough uses the same controller with a manually advanced clock.
 
 For the silent 24 fps daytime preview, use an empty `checks/journey` directory and run the following commands. The video captures the game canvas and omits the interface. The playable game has sound effects.
 
@@ -118,6 +132,13 @@ For the snowstorm continuation starting under the northern lights, use an empty 
 ```sh
 node tools/preview.mjs --storm
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --storm
+```
+
+For the repairs beginning with the two taps, use an empty `checks/clock` directory.
+
+```sh
+node tools/preview.mjs --clock
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --clock
 ```
 
 ### Art

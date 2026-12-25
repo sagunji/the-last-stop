@@ -1,3 +1,4 @@
+import { clockPlay } from './clock-play.mjs'
 import { stormPlay } from './storm-play.mjs'
 import { snowPlay } from './snow-play.mjs'
 import { rainPlay } from './rain-play.mjs'
@@ -11,17 +12,20 @@ const journey = process.argv.includes('--journey')
 const rain = process.argv.includes('--rain')
 const snow = process.argv.includes('--snow')
 const storm = process.argv.includes('--storm')
-const frames = storm
-  ? 'checks/storm'
-  : snow
-    ? 'checks/snow'
-    : rain
-      ? 'checks/rain'
-      : journey
-        ? 'checks/journey'
-        : extra
-          ? 'checks/outings'
-          : 'checks/frames'
+const repairs = process.argv.includes('--clock')
+const frames = repairs
+  ? 'checks/clock'
+  : storm
+    ? 'checks/storm'
+    : snow
+      ? 'checks/snow'
+      : rain
+        ? 'checks/rain'
+        : journey
+          ? 'checks/journey'
+          : extra
+            ? 'checks/outings'
+            : 'checks/frames'
 mkdirSync(frames, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
@@ -78,7 +82,22 @@ try {
     assert.equal(state.phase, n)
   }
   const wave = () => page.keyboard.press('f')
-  if (storm) {
+  if (repairs) {
+    await page.keyboard.press('Escape')
+    await page.locator('#twoTaps').click()
+    await run(508)
+    const read = () => page.evaluate(() => sim.state().outing)
+    await clockPlay(
+      (seconds, ...keys) => run(Math.round(seconds * 120), ...keys),
+      async (stage, name) => {
+        const actual = (await read()).stage
+        console.log(frame, name, actual)
+        assert.equal(actual, stage)
+      },
+      read,
+    )
+    await run(56)
+  } else if (storm) {
     await page.keyboard.press('Escape')
     await page.locator('#northern').click()
     await run(189)

@@ -1,3 +1,4 @@
+import { clockPlay } from './clock-play.mjs'
 import { stormPlay } from './storm-play.mjs'
 import { snowPlay } from './snow-play.mjs'
 import { rainPlay } from './rain-play.mjs'
@@ -107,6 +108,7 @@ export async function adventures(page, run, press, state) {
   assert.equal((await savedAgain).suggestedFilename(), 'Pip and Arthur.jpg')
   await snowPlay(run, look)
   await stormPlay(run, look, async () => (await state()).outing)
+  await clockPlay(run, look, async () => (await state()).outing)
   await press('Enter')
   await run(0.21)
   assert.equal((await state()).outing, null)
@@ -168,6 +170,44 @@ export async function adventures(page, run, press, state) {
   await run(3.62)
   assert.equal((await state()).outing.stage, 'squall')
   console.log('Storm replay, pause and retry passed')
+  for (const [i, stage] of ['points', 'winders', 'cams', 'twins', 'pendulum'].entries()) {
+    await press('Escape')
+    await page
+      .locator('#repairs button')
+      .nth(i + 1)
+      .click()
+    await run(0.16)
+    await checkPause()
+    await press('r')
+    await run(0.2)
+    assert.equal((await state()).outing.stage, stage)
+    if (!i) {
+      await page.mouse.click(485, 357)
+      await run(0.24)
+      assert.equal((await state()).outing.boards[0], 'RR.RBBB')
+      await page.locator('#keys').getByText('Q', { exact: true }).click()
+      await run(0.08)
+      assert.equal((await state()).outing.boards[0], 'RRR.BBB')
+      await page.locator('#keys').getByText('→', { exact: true }).click()
+      await run(0.08)
+      assert.equal((await state()).outing.cursor, 3)
+    } else if (i === 1) {
+      await page.mouse.click(577, 298)
+      await run(0.15)
+      assert.deepEqual((await state()).outing.boards[1], [3, 4, 3])
+    } else if (i === 2) {
+      await run(2.4, 'Space')
+      assert.equal((await state()).outing.index, 1)
+    } else if (i === 3) {
+      await run(0.7, 'ArrowUp')
+      assert.deepEqual((await state()).outing.boards[3], [0, 7])
+    }
+  }
+  await press('Escape')
+  await page.locator('#twoTaps').click()
+  await run(3.42)
+  assert.equal((await state()).outing.stage, 'balcony')
+  console.log('Clock replay, pause and retry passed')
   for (const entry of ['garden', 'line']) {
     await press('Escape')
     await page.locator('#' + entry).click()
