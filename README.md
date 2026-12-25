@@ -6,10 +6,10 @@ Pip waves at every passing train. This morning, Arthur waves back. Join the tiny
 
 ## Three moments to try
 
-| [Good Morning, Larch](https://sagunji.github.io/the-last-stop/) | [First Snow](https://sagunji.github.io/the-last-stop/#snow) | [Inside the Clock](https://sagunji.github.io/the-last-stop/#clock) |
+| [Good Morning, Larch](https://sagunji.github.io/the-last-stop/) | [Catch That Cap](https://sagunji.github.io/the-last-stop/#garden) | [First Snow](https://sagunji.github.io/the-last-stop/#snow) |
 | --- | --- | --- |
-| [![Pip and Arthur waving on the platform](Good%20Morning%20Larch.jpg)](https://sagunji.github.io/the-last-stop/) | [![Robin above two uneven trays of parcels](images/parcel-lift.jpg)](https://sagunji.github.io/the-last-stop/#snow) | [![Pip watching the brass pendulum swing through a ring](images/pendulum.jpg)](https://sagunji.github.io/the-last-stop/#clock) |
-| Press **F** beside Arthur. Watch Pip’s eyes curl into a smile as Arthur lifts his hand to answer. | At the Parcel Lift, press **Space** to switch perches. Robin adds one unit of weight to the side he lands on. | In The First Tick, click when the ring turns green. Each catch lights a lamp and speeds up the pendulum. |
+| [![Pip smiles and waves. Arthur waves back.](images/morning-wave.gif)](https://sagunji.github.io/the-last-stop/) | [![Arthur catches Pip as his cap floats back onto his head.](images/catch-that-cap.gif)](https://sagunji.github.io/the-last-stop/#garden) | [![Robin lands on Arthur’s cap as Pip and Arthur wave under the northern lights.](images/northern-lights.gif)](https://sagunji.github.io/the-last-stop/#snow) |
+| Press **F** beside Arthur. Watch Pip’s eyes curl into a smile as Arthur waves back. | At the oak, press **F** to pick up Arthur’s cap, then **Space** to leap into his hands. | Trace the stars in **A Sky for Three**. Once Robin settles on Arthur’s cap, press **F** to wave together. |
 
 Use a desktop browser with WebGL 2. Move with **WASD** or the **arrow keys**, jump with **Space** and interact with **F**. Press **Esc** to jump straight to a puzzle or **R** to retry.
 
