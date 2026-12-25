@@ -368,7 +368,8 @@ function race(s, k, fx) {
       s.rewind = { start: p.x, end: p.x - 2.66, time: 0 }
     }
   }
-  if (p.x >= finish) won(s, fx)
+  // Only the riding stage advances the jump, even after the sled stops.
+  if (p.x >= finish && !s.hop) won(s, fx)
 }
 function drawStars(s, k, fx) {
   if (s.flight) {

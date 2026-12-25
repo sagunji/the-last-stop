@@ -4,12 +4,15 @@ import { snowPlay } from './snow-play.mjs'
 import { rainPlay } from './rain-play.mjs'
 import assert from 'node:assert/strict'
 import { codes } from '../src/outings.js'
+import { finish } from '../src/snow.js'
 export async function adventures(page, run, press, state) {
   const look = async (stage, name) => {
     const s = (await state()).outing
     console.log(name, s?.stage, s?.at, s?.p.x)
     assert.equal(s.stage, stage)
     assert.ok(Object.values(s.m).every(Number.isFinite))
+    if (name === 'sled-stop') assert.ok(s.p.x === finish && !s.p.ground)
+    if (name === 'summit-walk') assert.ok(s.p.x > finish && s.p.ground && s.p.y === s.height)
     await page.screenshot({ path: 'checks/' + name + '.jpg', quality: 94 })
   }
   async function checkPause() {

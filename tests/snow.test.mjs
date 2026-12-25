@@ -13,6 +13,7 @@ import {
   completion,
   edges,
   trail,
+  finish,
   high,
   stops,
 } from '../src/snow.js'
@@ -125,6 +126,30 @@ test('Sled retries only the missed obstacle and supports slow motion', () => {
   play(s, 1.1)
   play(s, 1, 'f')
   assert.equal(s.next, 2)
+})
+test('A last-frame sled jump lands before the summit walk at either speed', () => {
+  for (const slow of [false, true]) {
+    const s = snowfall(3)
+    s.slow = slow
+    play(s, 1 / 120, 'f')
+    s.next = trail.length
+    s.p.x = finish - 0.005
+    play(s, 1 / 120, 'Space')
+    assert.equal(s.p.x, finish)
+    assert.ok(!s.p.ground && s.p.y > high)
+    const takeoff = s.p.y
+    play(s, 0.28)
+    assert.ok(s.p.y > takeoff)
+    play(s, 3)
+    assert.equal(s.stage, 'path')
+    assert.equal(s.hop, 0)
+    assert.equal(s.p.y, high)
+    assert.ok(s.p.ground && s.m.air < 0.001)
+    play(s, 1, 'd')
+    assert.ok(s.p.x > finish && s.p.ground && s.p.y === high)
+    play(s, 1.6, 'd')
+    assert.equal(s.stage, 'stars')
+  }
 })
 test('Robin can backtrack out of a dead end, then trace the remaining lines once', () => {
   const s = snowfall(4)

@@ -58,10 +58,15 @@ export async function snowPlay(run, look) {
     if (offset === 4 || offset === 7.9) await look('riding', 'sled-' + action)
     elapsed = tick + 41
   }
-  await run(1.95)
+  await run(1.15)
+  await run(0.33, 'Space')
+  await look('riding', 'sled-stop')
+  await run(0.57)
   await look('success', 'summit')
   await run(1.65)
-  await run(2.46, 'd')
+  await run(1.12, 'd')
+  await look('path', 'summit-walk')
+  await run(1.34, 'd')
   await run(0.79)
   await look('stars', 'stars')
   for (const idx of [0, 0, 0, 0, 1, 0, 0, 0, 0]) {
