@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Good Morning, Larch · The Last Stop</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #1b2627;
+      color: #fff6d9;
+      margin: 0;
+      overflow: hidden;
+      font-family: Georgia, serif;
+      user-select: none;
+    }
+    canvas,
+    #shade,
+    #pause {
+      position: absolute;
+      inset: 0;
+    }
+    canvas {
+      z-index: -1;
+    }
+    #shade {
+      background: linear-gradient(#1b16152b, transparent 16%, transparent 77%, #18101696);
+      pointer-events: none;
+    }
+    #hud {
+      position: absolute;
+      bottom: 5%;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(18px, 2.15vw, 32px);
+      text-shadow:
+        0 1px 7px #231500,
+        0 2px 20px #130f06;
+    }
+    small,
+    #keys,
+    button {
+      font: 600 clamp(10px, 1vw, 14px) system-ui;
+      letter-spacing: 0.12em;
+    }
+    #keys {
+      margin-top: 1.2em;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: center;
+      gap: 1.65em;
+    }
+    kbd {
+      font: 600 0.98em system-ui;
+      display: inline-block;
+      min-width: 1.8em;
+      padding: 0.17em 0.45em;
+      margin-right: 0.47em;
+      border: 1px solid #fff7d6ab;
+      background: #251e19a8;
+      border-radius: 5px;
+      color: #fff5d1;
+    }
+    #tag {
+      position: absolute;
+      top: 5%;
+      left: 3.5%;
+      text-shadow: 0 1px 8px #241709;
+      transition: opacity 0.33s;
+      background: linear-gradient(95deg, #142131ed, #142131b0);
+      padding: 0.53em 0.82em;
+      border-left: 3px solid #f1c382;
+      border-radius: 2px;
+      font-size: clamp(19px, 2.1vw, 34px);
+    }
+    small {
+      display: block;
+      font-size: clamp(10px, 0.87vw, 14px);
+      letter-spacing: 0.2em;
+      margin-bottom: 0.4em;
+      color: #ffedbe;
+    }
+    button {
+      cursor: pointer;
+      background: #191e1ca3;
+      color: inherit;
+      border: 1px solid #fff2cc66;
+      border-radius: 2em;
+      padding: 0.63em 1.1em;
+    }
+    #menu {
+      position: absolute;
+      right: 3%;
+      top: 5%;
+    }
+    #pause {
+      display: grid;
+      text-align: center;
+      place-content: center;
+      background: #101c20b8;
+      backdrop-filter: blur(8px);
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 72px);
+      margin: 0.2em;
+      font-weight: 400;
+    }
+    p {
+      line-height: 2;
+      margin: 1.6em auto;
+      font: 16px/2 system-ui;
+    }
+    #pause[hidden] {
+      display: none;
+    }
+    #pause button {
+      margin: 0.5em;
+      padding: 0.9em 2em;
+    }
+    button:hover {
+      background: #87623a;
+    }
+    #pause {
+      overflow: auto;
+      place-content: safe center;
+    }
+    #pause h1 {
+      font-size: clamp(28px, 4vw, 57px);
+    }
+    #pause #adventures {
+      margin-top: 1.5em;
+      border-top: 1px solid #ffffff38;
+      padding-top: 1.5em;
+    }
+    body:has(#photo:not([hidden]):not(.filed)) canvas {
+      filter: blur(10px) brightness(0.42);
+    }
+    canvas {
+      transition: filter 0.38s ease;
+    }
+    body:not(:has(#photo:not([hidden]))) canvas {
+      transition: none;
+    }
+    #pause #evening, #pause #winter, #pause #blizzard {
+      margin-top: 1em;
+    }
+    #pause #adventures button,
+    #pause #winter button, #pause #blizzard button, #pause #evening button {
+      padding: 0.72em 1.14em;
+      margin: 0.27em;
+    }
+    #pause > div {
+      max-width: 96vw;
+    }
+    #photo.filed {
+      transform: translate(-50%, -50%) translate(-41vw, 39vh) scale(0.1) rotate(6deg);
+      opacity: 0;
+    }
+    #photo {
+      transition:
+        transform 0.78s ease-in-out,
+        opacity 0.74s ease-in;
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      width: min(74vw, 93vh);
+      max-height: 70vh;
+      object-fit: contain;
+      transform: translate(-50%, -50%) rotate(-2deg);
+      filter: drop-shadow(0 8px 25px #080411);
+      animation: print 0.7s ease-out;
+    }
+    @keyframes print {
+      from {
+        opacity: 0;
+        filter: brightness(6);
+        transform: translate(-50%, -50%) scale(1.28);
+      }
+    }
+    #hud {
+      pointer-events: none;
+    }
+    @media (max-width: 600px) {
+      #keys {
+        gap: 0.45em;
+        flex-wrap: wrap;
+      }
+      #tag {
+        font-size: 16px;
+      }
+      #tag small {
+        font-size: 8px;
+      }
+    }
+  </style>
+  <body>
+    <div id="shade"></div>
+    <div id="tag"><small>CHAPTER ONE　 ·　 OCTOBER 1987</small>Good Morning, Larch</div>
+    <button id="menu" aria-label="Pause and controls">Ⅱ　 ESC</button>
+    <img id="photo" alt="A picture for two at Larch Station" hidden />
+    <div id="hud">
+      <div id="goal" aria-live="polite">Opening Larch Station…</div>
+      <div id="keys"></div>
+    </div>
+    <div id="pause" hidden>
+      <div>
+        <small>THE LAST STOP　 /　 01</small>
+        <h1 id="title">Good Morning, Larch</h1>
+        <p id="help">
+          WASD or arrow keys to move · Shift to walk<br />Hold Space for a higher jump · F to wave<br />R
+          to return to the current checkpoint
+        </p>
+        <button id="resume">Resume</button><button id="practice">Practice bell climb</button
+        ><button id="sound">Sound on</button>
+        <button id="save" hidden>Save photograph</button>
+        <div id="adventures">
+          <small>REPLAY FROM</small> <button id="restart">The beginning</button
+          ><button id="garden">Catch That Cap</button><button id="line">The Lantern Line</button
+          ><button id="photograph">The photograph</button>
+          <div id="evening"><small>THE RAINY EVENING</small></div>
+          <div id="winter"><small>THE FIRST SNOW</small><button id="snowfall">First flakes</button></div>
+          <div id="blizzard"><small>THE SNOWSTORM</small><button id="northern">Northern lights</button></div>
+        </div>
+      </div>
+    </div>
+    <!--game-->
+  </body>
+</html>

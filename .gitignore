@@ -1,0 +1,15 @@
+node_modules/
+sources/
+checks/
+.DS_Store
+builds/
+*.blend
+*.blend[0-9]*
+*.mp4
+*.mov
+/Good Morning Larch.html
+/Pip - Window view.jpg
+.env
+.env.*
+*.pem
+*.key

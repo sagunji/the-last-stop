@@ -1,0 +1,134 @@
+# The Last Stop
+
+[**Play The Last Stop**](https://sagunji.github.io/the-last-stop/) · [Start at the northern lights](https://sagunji.github.io/the-last-stop/#storm) · [Download the offline game](https://github.com/sagunji/the-last-stop/raw/refs/heads/main/docs/index.html)
+
+Pip is a tiny railway robot with a red scarf, a springy antenna and a habit of waving at every train. Help him and Arthur keep Larch Station running through autumn, rain and a gathering snowstorm.
+
+![Pip and Arthur greeting one another on the platform at Larch Station](<Good Morning Larch.jpg>)
+
+## Good Morning, Larch
+
+Play in a desktop browser with WebGL 2 and a keyboard. Press **F** to wave to Arthur. Use the **arrow keys** to move, **Space** to jump and **Esc** to pause or pick a replay point. To play offline, save the single HTML file and open it in Chrome. Sound starts on the first keypress.
+
+The journey runs from the morning train to the clock tower above Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. As the northern lights fade, a blizzard sweeps across the valley and the light on the clock tower goes out.
+
+Press **Escape** to pause, resume, save a photograph, or choose a replay point. **The photograph** takes you to the lookout before the first drops. **First flakes** takes you to the three friends in the shed just before the snowfall. **Northern lights** starts at the summit just before the storm. Each of the fifteen puzzles from the rainy evening through the blizzard has its own replay button. **R** restarts the current puzzle. At the end, **Enter** starts the whole game again.
+
+### Catch That Cap
+
+Head right to the edge of the jetty and tap Space once per hop. Pip lines up his own landings. Left and Space take him back from a stepping stone. Wave with F on the ferry and watch the waterwheel lift Pip to the oak. Retrieve the cap with F, then trust Arthur and jump.
+
+### The Lantern Line
+
+Hold Right to roll the trolley. It brakes at each dark signal. Watch the flashes, then tap Left, F or Right for the corresponding lanterns. Space repeats the pattern. A miss lets you try again with a hint. At the lookout, press F to start the timer and choose a wave or a jump. Press F to retake the photograph while it is visible. Press S to save a JPEG then or at any point in the rainy evening. The photograph stays available in the pause menu for this session, until a new shot replaces it or you reload the page.
+
+### Two Taps in the Rain
+
+Follow the wire to the right between stops. Pip stops at each puzzle. Release the movement key when you reach it.
+
+| Stop | What to do |
+| --- | --- |
+| Two Taps | Hold Left or Right to tune the needle into the blue band. Press F to lock each signal. Space toggles slower tuning. |
+| The Flooded Cutting | Jump with Space when the next float lights up. Hold Space for assisted jumps. |
+| The Pump House | Use Left and Right to select a pipe and F to turn it clockwise. Connect the blue inlet to the gold drain. |
+| The Magnetic Crane | Move with Left and Right. F lifts or drops a crate. Use the empty bay to sort the shapes. |
+| The Sleeping Shed | Select a lamp with Left or Right. F flips it and its neighbours. Light all five, then wave. |
+
+Space gives a hint for the current arrangement in the last three puzzles. The visual cues work with the sound off.
+
+### First Snow at Larch
+
+Hold Right between puzzles. Pip stops at each new puzzle. Release Right, then tap the indicated keys. Use **H** for a hint based on your current position or to slow the sled. **Q** undoes one move on the lake or in the sky. **R** starts the current puzzle over.
+
+| Stop | What to do |
+| --- | --- |
+| Frost Bells | Follow the robin’s flight. Select a bell with Left or Right and ring it with F. Echo the first pattern and reverse the second. Space replays the demonstration without losing your progress. |
+| Mirror Lake | Tap an arrow to slide to the next barrier. Gather three stars, then stop on the gold ring to open a bridge for Arthur. |
+| The Parcel Lift | Give each tray three parcels and balance their total weights. Left and Right select a parcel by number. F moves it to the opposite tray. Space sends the robin to a perch, adding one to that side. |
+| The Snow Express | F starts the sled. Watch the robin scout ahead. Jump snowdrifts with Space and wave at signals with F. If you miss, the sled backs up to give you another go at that obstacle. |
+| A Sky for Three | Start at the blue ring. Select the next star with Left or Right and send the robin to the gold ring with F. Trace each line exactly once. You can visit a star more than once. |
+
+After the climb, F makes the friends wave together under the northern lights. The storm rolls in automatically.
+
+### The Storm at Larch
+
+Head right after each puzzle. Tap the indicated keys once per move. **H** gives a hint for the current arrangement or slows the moving steps on the tower. **R** retries the current puzzle.
+
+| Stop | What to do |
+| --- | --- |
+| The Lost Beam | Left and Right select a numbered mirror. F turns it. Route the beam through all four lamps to the star. |
+| Gale Viaduct | Up and Down move the blue aim marker. The wind shifts Pip one lane in the direction shown. Aim so he lands inside the gold ring and press Space to jump. F toggles the robin’s shield for that jump. You have two shields. Q undoes a jump and recovers any shield used. |
+| The Freight Yard | Tap an arrow to walk or push one wagon. Park both wagons between the gold rails, then walk to the star. Q undoes a step or push. |
+| The Brass Winch | Move the stack to spindle 3. Select with Left or Right. F lifts or sets down the top gear. Only smaller gears can rest on larger ones. Q cancels a lift or undoes a transfer. |
+| The Clock Tower | Watch the step beside the robin. Tap Space when its edge turns green. Arthur can lower and hold the next moving step twice with F. H toggles slower motion. |
+
+On the clock balcony, F makes the friends wave together. Enter returns to the morning platform. The clock mechanism is still waiting for them inside.
+
+### Morning controls
+
+| Key | Action |
+| --- | --- |
+| WASD or arrow keys | Move across the platform. W moves toward the tracks. |
+| Shift | Hold while moving for a shorter, slower step. Release before the rooftop jumps. |
+| Space | Jump. Hold for height. Jump near Arthur when he crouches for a boost. |
+| F | Wave, signal Arthur, ring the bell or greet the train when prompted. |
+| R | Return to the current checkpoint. |
+| Escape | Pause, practice the bell climb, mute sound, resume or replay from a different point. |
+
+Wave to Arthur a few times before climbing. Jump onto the low parcel to the left, then right onto the cases. Wave to open the shutter. Walk right toward Arthur. Press Space near him or against the left side of POST to get a boost. Hold Right and tap Space once per roof, waiting for Pip to land between taps. Press F on BELL. Release Right, then head right again to meet Arthur at the gold circle. Wave once more.
+
+Use **Escape → Practice bell climb** to start beside Arthur with the shutters open. This resets the current run to that checkpoint.
+
+Pip keeps his heading at rest. His footsteps follow distance travelled, and his antenna, body and scarf settle on springs. The eye and scarf shapes are exported from the film rig. The express sequence includes a short reverse angle on wider screens, framed from a carriage window.
+
+## Development
+
+The editable project uses Three.js, a 120 Hz character controller and synthesized sound effects. Collision covers platform tops, sides and deck edges. Arthur's assist is choreographed. Decorative objects and Arthur do not block movement. Checkpoints last for the current session.
+
+With Node 22 and npm, run these commands in this directory.
+
+- `npm ci` installs the pinned dependencies.
+- `npm run build` bundles the renderer, scene data, audio, controls and UI into identical files at `Good Morning Larch.html` for local play and `docs/index.html` for GitHub Pages. Commit the updated Pages file with gameplay changes.
+- `npm test` runs the controller tests.
+- `npm run check` uses an installed desktop Chrome to play through the full chapter, verify the handoffs through the clock tower ascent, check puzzle replay and pause during the boarding jump, capture stills in `checks/` and smoke-test normal playback. The deterministic playthrough uses the same controller with a manually advanced clock.
+
+For the silent 24 fps daytime preview, use an empty `checks/journey` directory and run the following commands. The video captures the game canvas and omits the interface. The playable game has sound effects.
+
+```sh
+node tools/preview.mjs --journey
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --journey
+```
+
+For the rainy continuation beginning with the photograph, use an empty `checks/rain` directory.
+
+```sh
+node tools/preview.mjs --rain
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --rain
+```
+
+For the winter continuation beginning inside the shed, use an empty `checks/snow` directory.
+
+```sh
+node tools/preview.mjs --snow
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --snow
+```
+
+For the snowstorm continuation starting under the northern lights, use an empty `checks/storm` directory.
+
+```sh
+node tools/preview.mjs --storm
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/encode.py -- --storm
+```
+
+### Art
+
+The game uses the film's Pip, wave motion, office, benches, lanterns, track, train and passenger geometry. The renderer approximates the film with procedural materials, layered mountain and fir silhouettes, soft focus and bloom. Arthur, the playable layout and the landscape are new for this build.
+
+The exported game meshes and poses live in `assets/`. A normal rebuild does not require Blender. The original film and Blender files stay outside this repository. For a fresh export, put copies of `Pip - Hello.blend` and `Larch Station.blend` in the local `sources/` folder. Run the following from this game directory, then rebuild.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec -P tools/export.py
+npm run build
+```
+
+Keep all game edits and future asset variations here. The export script reads local copies and writes only game data.
