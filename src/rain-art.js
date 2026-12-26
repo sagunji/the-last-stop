@@ -326,11 +326,12 @@ function shed(scene, g, cap) {
   const perch = group(scene, x + 0.943, 1.744, -0.428)
   box(perch, wood, 0, -0.053, 0, 0.667, 0.101, 0.583)
   const bird = robin(scene)
+  const rest = perch.position.clone().add(vec(0.038, 0.241, -0.03))
   // A brass telegraph key sits directly under the robin's beak.
-  box(perch, iron, -0.132, 0.044, 0.163, 0.262, 0.063, 0.143, 0.018)
-  const key = group(perch, -0.197, 0.092, 0.167)
-  rod(key, brass, [0, 0, 0], [0.146, 0.113, 0], 0.023)
-  oval(key, brass, 0.146, 0.128, 0, 0.066, 0.037, 0.054)
+  box(perch, iron, -0.204, 0.037, 0.202, 0.247, 0.072, 0.128, 0.018)
+  const key = group(perch, -0.308, 0.071, 0.202)
+  rod(key, brass, [0, 0, 0], [0.144, 0.083, 0], 0.023)
+  oval(key, brass, 0.144, 0.098, 0, 0.05, 0.031, 0.045)
   const pool = add(scene, new T.PointLight(0xffac59, 0, 5.3, 1.42), x, 2.17, 0.79)
   const dot = glow(scene, x + 0.936, 2.112, -0.04, 0.774, 0xffb435, 0.55)
   return (s) => {
@@ -358,10 +359,12 @@ function shed(scene, g, cap) {
     o.visible = dot.visible = s.stage !== 'winter'
     key.rotation.z = -0.39 * peck
     if (!o.visible) return
-    o.position.set(x + 0.943, 1.985, -0.428)
-    if (u > 0) o.position.lerp(capPerch(scene, cap), u)
+    // Lift feet clear of the key before sweeping towards Arthur's cap.
+    const travel = s.stage === 'flight' ? ease((s.age - 0.58) / 2.6) : u
+    o.position.copy(rest)
+    if (travel > 0) o.position.lerp(capPerch(scene, cap), travel)
     o.position.y += 0.54 * flying
-    o.position.z += 0.835 * flying
+    o.position.z += 0.835 * sin(PI * travel)
     o.rotation.y = -0.63 + 1.03 * u + (0.21 - 0.08 * u) * sin(s.t * (2 + u)) * (1 - peck)
     bird.animate(s.t, flying, dot, peck)
     dot.material.opacity = 0.18 + 0.65 * peck + 0.13 * s.freed

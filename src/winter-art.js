@@ -11,6 +11,7 @@ import { robin, perch as capPerch } from './robin.js'
 import {
   stops,
   scarfPose,
+  shedFlight,
   weights,
   totals,
   posts,
@@ -463,13 +464,8 @@ export function winterSet(parent, cap, shoulder) {
         fly = s.weather
         turn = 0.4 + 0.79 * s.weather
       }
-    } else if (stage === 'flakes') {
-      const u = ease((age - 0.48) / 1.75)
-      tx = s.ax + u * 2.46
-      ty = 2.29 + 0.456 * sin(PI * u) - 0.353 * u
-      tz = 0
-      fly = u
-      turn = 0.4 + 0.95 * u
+    } else if (stage === 'flakes' || (stage === 'path' && job === 0)) {
+      ;[tx, ty, tz, fly, turn] = shedFlight(s)
     } else if (stage === 'bells') {
       const i = clamp(Math.floor((age - 0.29) / 0.88), 0, bells[s.round].length - 1)
       tx = stops[0] + 0.39 + ((s.playing ? bells[s.round][i] : s.cursor) - 1.5) * 0.757

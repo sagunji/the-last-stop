@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { rainStart } from '../src/rain.js'
+import { rainStart, sites } from '../src/rain.js'
 import {
   snowfall,
+  shedFlight,
   scarfPose,
   scarfDuration,
   winterTick,
@@ -41,6 +42,33 @@ function play(s, seconds, key) {
   assert.equal(typeof winterGuide(s)[0], 'string')
   assert.ok(Number.isFinite(s.p.x + s.p.y + s.p.z + s.ax + s.m.yaw))
 }
+test('Robin clears the telegraph and waits beyond the shelf even when Pip turns back', () => {
+  const s = snowfall(0, rainStart(4))
+  const shelf = sites[4] + 0.27 + 0.943
+  // Allow for the full wing stroke on both sides of the wooden shelf.
+  const margin = 0.667 / 2 + 0.56
+  while (s.stage === 'flakes') {
+    const [x, y, z] = shedFlight(s)
+    if (Math.abs(x - shelf) < margin) assert.ok(z > 0.5 || y > 2.3)
+    play(s, 1 / 120)
+  }
+  const hover = shedFlight(s)
+  assert.deepEqual(hover, shedFlight({ ...s, stage: 'flakes', age: 2.35 }))
+  assert.ok(hover[0] > shelf + margin)
+  assert.ok(hover[4] < 0)
+  for (const [key, frames] of [
+    ['ArrowRight', 120],
+    ['ArrowLeft', 144],
+  ]) {
+    for (let i = 0; i < frames; i++) {
+      play(s, 1 / 60, key)
+      assert.ok(shedFlight(s)[0] > shelf + margin)
+    }
+  }
+  assert.equal(s.p.x, sites[4])
+  assert.equal(shedFlight(s)[0], hover[0])
+})
+
 test('Keep the shed positions and play all five adventures without loading checkpoints', async () => {
   const shed = rainStart(4)
   const s = snowfall(0, shed)

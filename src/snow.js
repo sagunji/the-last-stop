@@ -1,6 +1,7 @@
 import { clamp, dt, approach } from './physics.js'
 import { advanceMotion } from './motion.js'
 import { ease, start } from './outings.js'
+import { sites } from './rain.js'
 
 export const snowNames = [
   'Frost Bells',
@@ -13,6 +14,22 @@ export const stops = [53.4, 57.8, 66.65, 71.8, 110]
 export const base = 0.36,
   high = 1.63,
   finish = 104.8
+// Fly in front of the telegraph, then wait just beyond its shelf. Tie the
+// return to normal following distance to Pip's position so he can turn back.
+export function shedFlight(s) {
+  const u = s.stage === 'flakes' ? ease((s.age - 0.48) / 1.75) : 1
+  const near = 1 - ease((s.p.x - sites[4]) / 3)
+  const ahead = s.p.x + 0.96 + 1.18 * near
+  const hover = s.height + 1.48 + 0.08 * near
+  return [
+    s.ax + (ahead - s.ax) * u,
+    2.29 + (hover - 2.29) * u + 0.42 * Math.sin(Math.PI * u),
+    (-0.29 + 0.94 * near) * ease(u / 0.45),
+    u,
+    0.4 + 0.95 * u - 1.91 * ease((u - 0.62) / 0.38),
+  ]
+}
+
 // A short step in, nine seconds of performance, then time to stand and step back.
 export const scarfDuration = 12.65
 export function scarfPose(age) {
@@ -440,7 +457,7 @@ export function winterTick(s, k, fx) {
     if (u > 0.91 && u - dt <= 0.91) fx('chirp')
     if (u > 2.35) enter(s, 'path')
   } else if (stage === 'path') {
-    const west = [46.42, stops[0], onIce(17)[0], stops[2], finish][job]
+    const west = [sites[4], stops[0], onIce(17)[0], stops[2], finish][job]
     p.vx = approach(p.vx, k.x * (k.walk ? 1.14 : 2.62), dt * 21)
     p.x = clamp(p.x + p.vx * dt, west, stops[job])
     if (k.x) s.heading = k.x * 1.32
