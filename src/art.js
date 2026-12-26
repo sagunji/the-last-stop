@@ -274,5 +274,5 @@ export function pip(scene) {
     mix(eyes.morphTargetInfluences, 1, wonder)
     mix(eyes.morphTargetInfluences, 2, smile)
   }
-  return { body, animate, bones, tuck }
+  return { body, animate, bones, tuck, eyes }
 }

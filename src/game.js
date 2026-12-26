@@ -1,3 +1,4 @@
+import { departureNames, finale, finaleTick, finaleGuide } from './finale.js'
 import { repair, names as repairNames, clockTick, clockGuide, floor, door } from './clock.js'
 import { clockPick } from './clock-art.js'
 import { stormNames, stormStart, stormTick, stormGuide } from './storm.js'
@@ -73,15 +74,17 @@ const route = createView(scene, actors, robot, friend, contact, target, cam, sta
 function visit(id, checkpoint = 0) {
   snap = true
   outing =
-    id === 6
-      ? repair(checkpoint)
-      : id === 5
-        ? stormStart(checkpoint)
-        : id === 4
-          ? snowfall(checkpoint)
-          : id === 3
-            ? rainStart(checkpoint)
-            : start(id)
+    id === 7
+      ? finale(checkpoint)
+      : id === 6
+        ? repair(checkpoint)
+        : id === 5
+          ? stormStart(checkpoint)
+          : id === 4
+            ? snowfall(checkpoint)
+            : id === 3
+              ? rainStart(checkpoint)
+              : start(id)
   phase = 6
   t = 0
   $('photo').hidden = true
@@ -89,7 +92,16 @@ function visit(id, checkpoint = 0) {
   pause(false)
 }
 function section(id) {
-  document.body.classList.toggle('clockwork', id === 6)
+  $('tag').hidden = id === 7
+  document.body.classList.toggle('clockwork', id >= 6)
+  document.body.classList.remove('finished')
+  $('curtain').style.opacity = 0
+  if (id === 7) {
+    $('title').textContent = departureNames[outing.job]
+    $('help').innerHTML =
+      'Tap a control or press the key shown · R retries this scene<br>Esc resumes the journey'
+    return
+  }
   if (id === 6) {
     $('title').textContent = repairNames[outing.job]
     $('help').innerHTML =
@@ -138,7 +150,9 @@ function printPhoto() {
   $('save').hidden = false
 }
 function reset(start = false) {
-  document.body.classList.remove('clockwork')
+  $('tag').hidden = false
+  document.body.classList.remove('clockwork', 'finished')
+  $('curtain').style.opacity = 0
   outing = null
   route.reset()
   $('photo').hidden = true
@@ -185,6 +199,7 @@ function pause(state) {
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
   paused = state
   if (outing?.id >= 4) {
+    if (outing.id === 7) outing.auto = false
     if (outing.id === 6) {
       outing.queue = []
       outing.planned = false
@@ -263,6 +278,12 @@ for (const [i, name] of repairNames.entries()) {
   button.onclick = () => visit(6, i)
   $('repairs').append(button)
 }
+for (const [i, name] of departureNames.entries()) {
+  const button = document.createElement('button')
+  button.textContent = name
+  button.onclick = () => visit(7, i)
+  $('departure').append(button)
+}
 function queueClock(key) {
   if (outing.queue.length < 8) outing.queue.push(key)
 }
@@ -284,12 +305,19 @@ function tapPart(e) {
 }
 renderer.domElement.addEventListener('pointerdown', tapPart)
 $('keys').addEventListener('pointerdown', (e) => {
-  if (outing?.id !== 6 || paused) return
+  if (!(outing?.id >= 6) || paused) return
   const key =
     e.target.closest('kbd')?.textContent ??
     e.target.closest('span')?.querySelector('kbd:only-child')?.textContent
   if (!key) return
   wake()
+  if (outing.id === 7) {
+    if (key === '→' && outing.stage === 'platform') outing.auto = !outing.auto
+    else if (key === 'F' || key === '→') action = true
+    else if (key === 'Space') jump = true
+    else if (key === 'Enter' && outing.done) reset(true)
+    return
+  }
   if ('↑→↓←'.includes(key)) {
     if (outing.stage === 'inside' || outing.stage === 'hall') outing.auto = !outing.auto
     else queueClock({ direction: '↑→↓←'.indexOf(key) })
@@ -340,7 +368,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (e.code === 'Enter') {
     e.preventDefault()
-    if (outing?.stage === 'ontime') reset(true)
+    if (outing?.stage === 'end') reset(true)
     return
   }
   if (outing) {
@@ -375,6 +403,7 @@ addEventListener('keydown', (e) => {
         if (e.code === 'KeyH') queueClock({ hint: true })
         return
       }
+      if (outing.id === 7 && dir >= 0) outing.auto = false
       if (dir >= 0) outing.direction = dir
       if (e.code === 'KeyQ') outing.undo = true
       if (e.code === 'KeyH') outing.hintKey = true
@@ -410,14 +439,18 @@ function tick() {
     }
     if (outing.id >= 4) {
       const job = outing.job
+      const chapter = outing.id
       if (outing.stage === 'scarf' && outing.age >= scarfDuration) {
         outing = stormStart(0, outing)
       }
       if (outing.stage === 'balcony' && (outing.age >= 2.46 || keys.x > 0)) {
         outing = repair(0, outing)
-        section(6)
       }
-      if (outing.id === 6) {
+      if (outing.id === 7) {
+        const resetting = outing.stage === 'rewind' && outing.age < 0.23
+        finaleTick(outing, keys, sound)
+        if (resetting && outing.age >= 0.23) snap = true
+      } else if (outing.id === 6) {
         const heldDir = [
           held('W', 'Up'),
           held('D', 'Right'),
@@ -436,6 +469,10 @@ function tick() {
           },
           sound,
         )
+        if (outing.departing >= 1.14) {
+          outing = finale(0, outing)
+          snap = true
+        }
       } else {
         const updateCold = outing.id === 5 ? stormTick : winterTick
         updateCold(
@@ -446,7 +483,7 @@ function tick() {
         outing.direction = -1
         outing.undo = outing.hintKey = false
       }
-      if (job !== outing.job) section(outing.id)
+      if (chapter !== outing.id || job !== outing.job) section(outing.id)
     } else if (outing.id === 3 && outing.stage === 'shelter' && outing.age > 2.35) {
       outing = snowfall(0, outing)
       section(4)
@@ -691,10 +728,10 @@ function hud(goal, keys) {
   if (goal !== lastGoal) {
     $('goal').textContent = lastGoal = goal
   }
-  const signature = (outing?.id === 6 ? 'clock' : '') + keys.join()
+  const signature = (outing?.id >= 6 ? 'clock' : '') + keys.join()
   if (signature !== lastControls) {
     lastControls = signature
-    if (outing?.id === 6) {
+    if (outing?.id >= 6) {
       $('keys').innerHTML = keys
         .map((label) => {
           const [key, ...words] = label.split(' ')
@@ -721,16 +758,26 @@ function draw(delta) {
     snap = false
     $('tag').style.opacity = 0
     $('menu').style.opacity = 1
+    $('curtain').style.opacity = outing.departing
+      ? clamp((outing.departing - 0.52) / 0.61)
+      : outing.stage === 'close'
+        ? 1 - clamp(outing.age / 0.78)
+        : outing.stage === 'rewind'
+          ? 1 - Math.abs(2 * clamp(outing.age / 0.46) - 1)
+          : 0
+    document.body.classList.toggle('finished', outing.stage === 'end')
     hud(
-      ...(outing.id === 6
-        ? clockGuide(outing)
-        : outing.id === 5
-          ? stormGuide(outing)
-          : outing.id === 4
-            ? winterGuide(outing)
-            : storm
-              ? rainGuide(outing, $('photo').hasAttribute('src'))
-              : guide(outing)),
+      ...(outing.id === 7
+        ? finaleGuide(outing)
+        : outing.id === 6
+          ? clockGuide(outing)
+          : outing.id === 5
+            ? stormGuide(outing)
+            : outing.id === 4
+              ? winterGuide(outing)
+              : storm
+                ? rainGuide(outing, $('photo').hasAttribute('src'))
+                : guide(outing)),
     )
     $('photo').classList.toggle('filed', outing.stage === 'print' && outing.age > 3.17)
     if (outing.stage === 'print') {
@@ -849,6 +896,7 @@ function frame(now) {
   advance(delta)
   requestAnimationFrame(frame)
 }
+if (location.hash === '#last-train') visit(7)
 if (location.hash === '#clock') twoTaps()
 if (location.hash === '#storm') northernLights()
 if (location.hash === '#snow') firstSnow()

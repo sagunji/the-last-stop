@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   repair,
   clockTick,
+  swing,
+  clockHands,
   clockGuide,
   door,
   floor,
@@ -42,6 +44,17 @@ function play(s, seconds, key, extra = {}) {
   }
   assert.equal(typeof clockGuide(s)[0], 'string')
 }
+test('The hands read 8:40 after winding and the bob settles to one tick per half swing', () => {
+  const s = Object.assign(repair(4), { stage: 'ontime', ending: 1, beat: 5, phase: Math.PI / 2 })
+  const [hour, minute] = clockHands(s)
+  assert.ok(Math.abs(hour + (13 * Math.PI) / 9) < 1e-9)
+  assert.ok(Math.abs(minute + (10 * Math.PI) / 3) < 1e-9)
+  play(s, 2)
+  assert.ok(Math.abs(swing(s) - 0.24) < 1e-9)
+  play(s, 1.01)
+  assert.ok(Math.abs(swing(s) + 0.24) < 0.001)
+  assert.ok(Math.abs(clockHands(s)[2] + Math.PI / 10) < 1e-9)
+})
 test('Stay with the same cast from the balcony to the first tick', async () => {
   const storm = stormStart(4)
   storm.p.y = floor

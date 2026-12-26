@@ -112,6 +112,11 @@ export function sound(event, bell = 0) {
   }
   if (event === 'open') for (let j = 0; j < 11; j++) hit(150 + j * 14, 95, 0.09, 0.09, j * 0.049)
   if (event === 'ring') for (let f of [545, 1111, 1457, 2388]) hit(f, f * 0.999, 3.6, 96 / f)
+  if (event === 'whistle') {
+    for (const f of [396, 524]) hit(f, f * 0.956, 2.65, 0.061)
+    hit(1750, 540, 2.76, 0.13, 0, true)
+  }
+  if (event === 'brake') hit(3300, 410, 1.52, 0.23, 0, true)
   if (event === 'rail') {
     hit(350, 210, 0.52, 0.23, 0, true)
     hit(115, 61, 0.27, 0.165)

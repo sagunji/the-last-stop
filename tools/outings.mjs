@@ -1,3 +1,4 @@
+import { finalePlay } from './finale-play.mjs'
 import { clockPlay } from './clock-play.mjs'
 import { stormPlay } from './storm-play.mjs'
 import { snowPlay } from './snow-play.mjs'
@@ -13,6 +14,10 @@ export async function adventures(page, run, press, state) {
     assert.ok(Object.values(s.m).every(Number.isFinite))
     if (name === 'sled-stop') assert.ok(s.p.x === finish && !s.p.ground)
     if (name === 'summit-walk') assert.ok(s.p.x > finish && s.p.ground && s.p.y === s.height)
+    if (stage === 'end')
+      await page
+        .locator('#hud')
+        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
     await page.screenshot({ path: 'checks/' + name + '.jpg', quality: 94 })
   }
   async function checkPause() {
@@ -120,6 +125,11 @@ export async function adventures(page, run, press, state) {
   await run(scarfDuration - 11.13)
   await stormPlay(run, look, async () => (await state()).outing)
   await clockPlay(run, look, async () => (await state()).outing)
+  await finalePlay(run, look, async () => (await state()).outing, checkPause)
+  await run(1.2, 'f')
+  assert.equal((await state()).outing.stage, 'answer')
+  await run(15)
+  assert.equal((await state()).outing.stage, 'end')
   await press('Enter')
   await run(0.21)
   assert.equal((await state()).outing, null)
@@ -222,6 +232,33 @@ export async function adventures(page, run, press, state) {
   await run(3.42)
   assert.equal((await state()).outing.stage, 'balcony')
   console.log('Clock replay, pause and retry passed')
+  for (const [i, stage] of ['close', 'hello', 'toys', 'window'].entries()) {
+    await press('Escape')
+    await page.locator('#departure button').nth(i).click()
+    await run(0.91)
+    await checkPause()
+    await press('r')
+    await run(1.12)
+    assert.equal((await state()).outing.stage, stage)
+    const tap = async (key) => page.locator('#keys').getByText(key, { exact: true }).click()
+    if (i === 1) {
+      await tap('F')
+      await run(2.21)
+      await tap('Space')
+      await run(0.52)
+      assert.equal((await state()).outing.assisted, false)
+      await run(4.5)
+      assert.equal((await state()).outing.stage, 'toys')
+    }
+    if (i === 2) {
+      for (let j = 0; j < 4; j++) {
+        await tap('F')
+        await run(0.17)
+      }
+      assert.equal((await state()).outing.stage, 'coupled')
+    }
+  }
+  console.log('Finale replay, solo jump, touch prompts and retry passed')
   for (const entry of ['garden', 'line']) {
     await press('Escape')
     await page.locator('#' + entry).click()

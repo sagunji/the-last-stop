@@ -308,7 +308,7 @@ function crown(scene, g) {
     })
   }
 }
-function snowflakes(scene) {
+export function snowflakes(scene) {
   const geo = new T.SphereGeometry(1, 5, 4)
   const snowfalls = add(
     scene,
@@ -334,7 +334,7 @@ function snowflakes(scene) {
       const v = fract(i * 0.35811 - (s.t * speed) / 6.72)
       tmp.position.set(u, s.height + 6.72 * v - 1.27, z)
       tmp.scale.setScalar(
-        u < 50.64 && z > -1.66 && z < 1.59 ? 0 : 0.008 + 0.018 * fract(i * 0.43672) ** 3,
+        s.id !== 7 && u < 50.64 && z > -1.66 && z < 1.59 ? 0 : 0.008 + 0.018 * fract(i * 0.43672) ** 3,
       )
       // A flake passing through the lens must never cover the characters.
       tmp.scale.multiplyScalar(ease((tmp.position.distanceToSquared(lens) - 0.28) / 1.65))

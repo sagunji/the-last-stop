@@ -1,3 +1,4 @@
+import { lastStop } from './finale-art.js'
 import { floor, rooms, step } from './clock.js'
 import { stations, rise } from './storm.js'
 import { winterSet } from './winter-art.js'
@@ -20,6 +21,7 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     railway = landscape(tracks, true)
   const rain = rainySet(tracks, friend.hat)
   const winter = winterSet(tracks, friend.hat, friend.shoulder)
+  const final = lastStop(scene, actors, robot, friend, shadow, target, eye, station)
   const emptyShed = rainStart(4)
   Object.assign(emptyShed, { stage: 'winter', freed: 1, lights: 31, sky: 0 })
   const parked = start(2)
@@ -36,6 +38,8 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     waiting = start(1)
   hat.visible = false
   function environment(s, x, clock = 0, delta = 0) {
+    final.hide()
+    tracks.visible = true
     const night = s?.id >= 2
     const dusk = duskAt(s)
     const cold = s?.id >= 4
@@ -71,6 +75,9 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     }
   }
   function reset() {
+    final.hide()
+    tracks.visible = true
+    shadow.visible = true
     actors.position.set(0, 0, 0)
     friend.hat.visible = true
     hat.visible = false
@@ -329,8 +336,8 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
       h = 5.68
     } else if (s.job === 4) {
       x -= 0.149
-      y = height + 1.8
-      d = 8.62 - 0.79 * ending
+      y = height + 1.84
+      d = 8.69 - 0.39 * ending
       h = 0.26 - 0.56 * ending
     }
     const f = snap ? 1 : 1 - Math.exp(-dt * (crossing ? 4.37 : 5.52))
@@ -343,6 +350,10 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     present(scene, eye.distanceTo(target), 0.39)
   }
   function draw(s, dt, camera, present, snap, clock) {
+    if (s.id === 7) {
+      banks.visible = tracks.visible = hat.visible = false
+      return final.draw(s, dt, camera, present, snap)
+    }
     if (s.id === 6) return workshopView(s, dt, camera, present, snap, clock)
     if (s.id === 5) return stormView(s, dt, camera, present, snap, clock)
     if (s.id === 4) return snowView(s, dt, camera, present, snap, clock)

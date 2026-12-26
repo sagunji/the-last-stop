@@ -87,11 +87,20 @@ export function canJump(s) {
   const i = s.index + 1
   return drops[s.index] === s.lane && camY(s, i, s.lane) - floor - i * step < 0.285
 }
+// The escapement settles to one tick per half swing. The suspension
+// stays the same length, even as the amplitude falls after the fifth catch.
+export const pendulumLength = 1.76
 export function swing(s) {
-  return Math.sin(s.phase) * 0.82
+  return Math.sin(s.phase) * (0.82 - 0.58 * ease(s.elapsed / 1.65))
+}
+export function clockHands(s) {
+  // Wind forward from 7:40 to 8:40, then show the passing seconds.
+  const seconds = Math.floor(s.elapsed)
+  const minutes = 40 + 60 * s.ending + seconds / 60
+  return [(-(7 + minutes / 60) * Math.PI) / 6, (-minutes * Math.PI) / 30, (-seconds * Math.PI) / 30]
 }
 export function inZone(s) {
-  return Math.abs(swing(s) - beats[s.beat]) < 0.157 - 0.013 * s.beat
+  return s.beat < beats.length && Math.abs(swing(s) - beats[s.beat]) < 0.157 - 0.013 * s.beat
 }
 export function repair(job = 0, from = null) {
   const s = start(2)
@@ -316,8 +325,9 @@ export function clockTick(s, k, fx) {
   s.timer += dt * (s.slow ? 0.42 : 1)
   if (stage === 'running' || stage === 'ontime') {
     s.elapsed += dt
-    s.phase += dt * 2.35
-    if (Math.floor(s.t * 2) !== Math.floor((s.t - dt) * 2)) fx('click')
+    const previous = s.phase
+    s.phase += dt * Math.PI
+    if (Math.floor(previous / Math.PI) !== Math.floor(s.phase / Math.PI)) fx('click')
   }
   for (const field of ['notice', 'cooldown']) s[field] = Math.max(0, s[field] - dt)
   s.gate = approach(s.gate, 1, dt * 1.7)
@@ -368,9 +378,10 @@ export function clockTick(s, k, fx) {
       fx('chirp')
     }
   } else if (stage === 'ontime') {
-    if (k.action || k.pick >= 0) {
-      s.wave = 0
-      fx('wave')
+    if (s.departing) s.departing += dt
+    else if (k.action || k.pick >= 0 || s.age >= 4.8) {
+      s.departing = dt
+      fx('whistle')
     }
   } else {
     puzzles(s, k, d, fx)
@@ -453,6 +464,9 @@ export function clockGuide(s) {
       ['F Catch', 'Space Catch', slow],
     ]
   else if (stage === 'running') info = ['', []]
-  else info = ['Right on time　 ·　 Larch Station', ['F Wave together', 'Enter Play again']]
+  else
+    info = s.departing
+      ? ['', []]
+      : ['Right on time. The last train is coming!', ['F Take the little engine']]
   return [s.notice ? s.hint : info[0], info[1]]
 }

@@ -180,6 +180,32 @@
     #pause > div {
       max-width: 96vw;
     }
+    #curtain {position:absolute;inset:0;background:#101828;pointer-events:none;opacity:0}
+    .finished #shade {
+      background:linear-gradient(100deg,#0d162bbb,transparent 59%),linear-gradient(transparent 75%,#16142777);
+    }
+    .clockwork.finished #hud {
+      width:52%;bottom:auto;top:27%;animation:ending 1.1s ease-out;
+    }
+    .clockwork.finished #goal {
+      font-size:clamp(32px,min(6.6vw,10vh),106px);
+      font-weight:680; letter-spacing:-.045em;line-height:1;
+      text-shadow:0 4px 20px #10162fb3;
+    }
+    .finished #goal::before {
+      content:"✦";display:block;color:#ffce82;font-size:.4em;margin:0 auto .65em;
+      width:5.7em;background:linear-gradient(90deg,transparent,#ffce82 34%,transparent 34% 66%,#ffce82 66%,transparent) center / 100% 1px no-repeat;
+    }
+    .clockwork.finished #keys {margin-top:2.15em}
+    .clockwork.finished #keys span:has(kbd) {background:#101b2db3;padding:.44em .85em}
+    @media (orientation:portrait) {
+      .clockwork.finished #hud {top:12%;width:100%}
+      .clockwork.finished #goal {font-size:11vw}
+    }
+    @keyframes ending {
+      from {opacity:0;transform:translateY(8px)}
+    }
+    #departure {margin-top:1em}
     #photo.filed {
       transform: translate(-50%, -50%) translate(-41vw, 39vh) scale(0.1) rotate(6deg);
       opacity: 0;
@@ -230,6 +256,7 @@
       <div id="goal" aria-live="polite">Opening Larch Station…</div>
       <div id="keys"></div>
     </div>
+    <div id="curtain"></div>
     <div id="pause" hidden>
       <div>
         <small>THE LAST STOP　 /　 01</small>
@@ -249,6 +276,7 @@
           <div id="winter"><small>THE FIRST SNOW</small><button id="snowfall">First flakes</button></div>
           <div id="blizzard"><small>THE SNOWSTORM</small><button id="northern">Northern lights</button></div>
           <div id="repairs"><small>INSIDE THE CLOCK</small><button id="twoTaps">Two taps inside</button></div>
+          <div id="departure"><small>THE LAST STOP</small></div>
         </div>
       </div>
     </div>

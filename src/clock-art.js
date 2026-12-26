@@ -17,6 +17,8 @@ import {
   trackWalls,
   trackEnd,
   beats,
+  pendulumLength,
+  clockHands,
   swing,
   inZone,
 } from './clock.js'
@@ -38,7 +40,7 @@ function cog(parent, x, y, z, r, n = 16) {
   o.position.set(x, y, z)
   return o
 }
-function locomotive(parent, color) {
+export function locomotive(parent, color) {
   const o = group(parent)
   box(o, iron, 0, 0.075, 0, 0.577, 0.09, 0.25)
   box(o, color, -0.146, 0.234, 0, 0.208, 0.31, 0.219, 0.015)
@@ -270,7 +272,7 @@ function tracks(scene, g) {
 }
 function heart(scene, g) {
   const x = pendulum,
-    y = upper + 2.64
+    y = upper + 2.78
   const outer = cog(scene, x, y, -1.941, 1.544, 36)
   disc(g, teal, x, y, -1.73, 1.317, 0.26)
   halo(g, brass, x, y, -1.531, 1.277, 0.069)
@@ -288,8 +290,8 @@ function heart(scene, g) {
       0.026,
     ).rotation.z = -a
   }
-  const hands = [0.636, 0.916].map((len) => {
-    const o = group(scene, x, y, -1.413)
+  const hands = [0.636, 0.916].map((len, i) => {
+    const o = group(scene, x, y, -1.43 + i * 0.046)
     box(o, ink, 0, len * 0.438, 0, 0.061, len, 0.036)
     return o
   })
@@ -301,17 +303,26 @@ function heart(scene, g) {
         box(g, amber, u, y - 1.61 + j * 0.633, -1.813, 0.337, 0.561, 0.053, 0.02)
     }
   }
-  const arm = group(scene, x, y, -0.96)
-  rod(arm, brass, [0, 0, 0], [0, -1.69, 0], 0.041)
-  disc(arm, teal, 0, -1.69, 0, 0.241, 0.137)
-  disc(arm, brass, 0, -1.69, 0.091, 0.198, 0.062)
-  disc(arm, brass, 0, 0, 0, 0.115, 0.116)
-  const target = halo(scene, gold, x, y, -0.729, 0.296, 0.034)
+  // Hang the rod behind the face. The weight rides on a forward spindle
+  // below the rim, leaving all three clock hands free to turn.
+  const arm = group(scene, x, y, -1.74)
+  const bob = group(arm, 0, -pendulumLength, 0.58)
+  rod(arm, brass, [0, -1.26, 0], [0, -pendulumLength, 0], 0.058)
+  rod(arm, amber, [0, -1.32, 0.055], [0, -pendulumLength, 0.055], 0.012)
+  disc(arm, brass, 0, -pendulumLength, 0.29, 0.064, 0.58)
+  disc(bob, teal, 0, 0, 0, 0.241, 0.137)
+  disc(bob, brass, 0, 0, 0.091, 0.211, 0.062)
+  halo(bob, wood, 0, 0, 0.124, 0.17, 0.009)
+  oval(bob, brass, 0, 0, 0.12, 0.153, 0.153, 0.047)
+  disc(bob, teal, 0, 0, 0.17, 0.044, 0.016)
+  const target = halo(scene, gold, x, y, -0.96, 0.298, 0.034)
   const lights = []
   for (let i = 0; i < 5; i++) {
-    const u = x + (i - 2) * 0.442
-    halo(g, brass, u, upper + 0.447, -0.741, 0.123, 0.021)
-    lights.push(disc(scene, iron, u, upper + 0.447, -0.735, 0.105, 0.065))
+    const angle = ((i - 2) * PI) / 6
+    const u = x + 1.277 * sin(angle),
+      h = y + 1.277 * cos(angle)
+    halo(g, brass, u, h, -1.44, 0.088, 0.019)
+    lights.push(disc(scene, iron, u, h, -1.44, 0.075, 0.035))
   }
   const second = group(scene, x, y, -1.346)
   box(second, red, 0, 0.423, 0, 0.027, 1.184, 0.035)
@@ -331,27 +342,27 @@ function heart(scene, g) {
   for (let i = 1; i < path.length; i++)
     rod(g, brass, [...path[i - 1], -1.041], [...path[i], -1.041], 0.037)
   let previous
-  const track = group(scene, x, upper + 0.465, -0.589)
-  box(track, wood, 0, -0.072, 0, 4.257, 0.093, 0.37)
-  box(track, brass, 0, -0.023, 0, 4.257, 0.036, 0.397)
+  const track = group(scene, x - 2.04, upper + 0.483, -0.861)
+  box(track, wood, 0.77, -0.072, 0, 1.54, 0.093, 0.37)
+  box(track, brass, 0.77, -0.023, 0, 1.54, 0.036, 0.397)
   const shine = glow(scene, x, y, -0.77, 5, 0xff9b34, 0.46)
   return (s, dt) => {
     const v = s.ending,
       a = beats[s.beat] ?? 0
     arm.rotation.z = swing(s)
-    arm.scale.y = 1 - v * 0.389
-    target.position.set(x + 1.69 * sin(a), y - 1.69 * cos(a), -0.729)
+    target.position.set(x + pendulumLength * sin(a), y - pendulumLength * cos(a), -0.96)
     target.visible = s.stage === 'pendulum'
     target.material = inZone(s) ? mint : gold
     lights.forEach((l, i) => (l.material = i < s.beat ? mint : iron))
     outer.rotation.z = v * PI
-    hands[0].rotation.z = 1.88 - v * 0.132
-    hands[1].rotation.z = -4.18 - v * PI * 2
+    const [hour, minute, tick] = clockHands(s)
+    hands[0].rotation.z = hour
+    hands[1].rotation.z = minute
     shine.material.opacity = 0.41 * v
     track.visible = v > 0.04
     track.scale.x = Math.max(0.01, ease(v * 2))
     second.visible = s.beat === 5
-    second.rotation.z = (-Math.floor(s.elapsed * 2) * PI) / 60
+    second.rotation.z = tick
     toy.visible = s.job > 0
     const toyGoal = Math.min(pendulum - 1.93, Math.max(points + 2.22, s.p.x + 1.38))
     const u =
@@ -365,11 +376,17 @@ function heart(scene, g) {
       [c, d] = path[j]
     const progress = ease((v - 0.12) / 0.88)
     toy.position.set(
-      u + (pendulum - u) * progress,
+      u + (pendulum - 1.01 - u) * progress,
       b + ((d - b) * (u - left)) / (c - left) + 0.084,
-      -1.041 + 0.55 * progress,
+      -1.041 + 0.19 * progress,
     )
-    toy.scale.setScalar(1 + 0.12 * v)
+    if (s.departing) {
+      const take = ease(s.departing / 0.84)
+      toy.position.z += 0.83 * take
+      toy.position.y += 0.23 * sin(PI * take) - 0.31 * take
+      toy.position.x += 0.7 * take
+      toy.scale.setScalar(1.12 - 0.49 * take)
+    } else toy.scale.setScalar(1 + 0.12 * v)
   }
 }
 export function workshop(parent) {

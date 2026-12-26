@@ -2,7 +2,7 @@
 
 [**Play in your browser**](https://sagunji.github.io/the-last-stop/) · [Download for offline play](https://github.com/sagunji/the-last-stop/raw/refs/heads/main/docs/index.html) · [Puzzle guide](GUIDE.md)
 
-Pip waves at every passing train. This morning, Arthur waves back. Join the tiny railway robot, the station master and a clockwork robin on a journey from Larch Station’s autumn platform to a snowbound clock tower.
+Pip waves at every passing train. This morning, Arthur waves back. Join the tiny railway robot, the station master and a clockwork robin on a journey from Larch Station’s autumn platform to a snowbound clock tower and back for the last train.
 
 ## Three moments to try
 
@@ -11,7 +11,7 @@ Pip waves at every passing train. This morning, Arthur waves back. Join the tiny
 | [![Pip smiles and waves. Arthur waves back.](images/morning-wave.gif)](https://sagunji.github.io/the-last-stop/) | [![Arthur catches Pip as his cap floats back onto his head.](images/catch-that-cap.gif)](https://sagunji.github.io/the-last-stop/#garden) | [![Robin lands on Arthur’s cap as Pip and Arthur wave under the northern lights.](images/northern-lights.gif)](https://sagunji.github.io/the-last-stop/#snow) |
 | Press **F** beside Arthur. Watch Pip’s eyes curl into a smile as Arthur waves back. | At the oak, press **F** to pick up Arthur’s cap, then **Space** to leap into his hands. | Trace the stars in **A Sky for Three**. Once Robin settles on Arthur’s cap, press **F** to wave together. |
 
-Use a desktop browser with WebGL 2. Move with **WASD** or the **arrow keys**, jump with **Space** and interact with **F**. Press **Esc** to jump straight to a puzzle or **R** to retry.
+Use a desktop browser with WebGL 2. Move with **WASD** or the **arrow keys**, jump with **Space** and interact with **F**. Press **Esc** to jump straight to a puzzle or **R** to retry. To [play the finale](https://sagunji.github.io/the-last-stop/#last-train), choose **Esc → Last train from Larch**.
 
 ## From Blender to Three.js
 

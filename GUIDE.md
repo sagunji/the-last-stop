@@ -2,13 +2,13 @@
 
 [Play the game](https://sagunji.github.io/the-last-stop/) · [Back to the README](README.md) · [Development](#development) · [Blender export](#art)
 
-Jump to [the photograph](https://sagunji.github.io/the-last-stop/#photo), [first snow](https://sagunji.github.io/the-last-stop/#snow), [the northern lights](https://sagunji.github.io/the-last-stop/#storm) or [the clock tower](https://sagunji.github.io/the-last-stop/#clock).
+Jump to [the photograph](https://sagunji.github.io/the-last-stop/#photo), [first snow](https://sagunji.github.io/the-last-stop/#snow), [the northern lights](https://sagunji.github.io/the-last-stop/#storm), [the clock tower](https://sagunji.github.io/the-last-stop/#clock) or [the last train](https://sagunji.github.io/the-last-stop/#last-train).
 
 ## Good Morning, Larch
 
 Play in a desktop browser with WebGL 2 and a keyboard. Press **F** to wave to Arthur. Use the **arrow keys** to move, **Space** to jump and **Esc** to pause or pick a replay point. To play offline, save the single HTML file and open it in Chrome. Sound starts on the first keypress.
 
-The journey runs from the morning train to the clock tower above Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. Under the northern lights, Arthur kneels to tuck in Pip’s scarf. A blizzard sweeps across the valley and the light on the clock tower goes out. To replay the scene, choose **Escape → The Snowstorm → Northern lights** and let the wave finish.
+The journey begins on the morning platform and ends aboard the last train from Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. Under the northern lights, Arthur kneels to tuck in Pip’s scarf. A blizzard sweeps across the valley and the light on the clock tower goes out. To replay the scene, choose **Escape → The Snowstorm → Northern lights** and let the wave finish.
 
 Press **Escape** to pause, resume, save a photograph, or choose a replay point. **The photograph** takes you to the lookout before the first drops. **First flakes** takes you to the three friends in the shed just before the snowfall. **Northern lights** starts at the summit just before the storm. **Two taps inside** picks up on the tower balcony. Each of the twenty puzzles from the rainy evening through the clock repair has its own replay button. **R** restarts the current puzzle. At the end, **Enter** starts the whole game again.
 
@@ -74,7 +74,18 @@ Hold Right or D to walk to the next repair. You can also click the walkway once 
 | Twin Tracks | Guide both engines to the stars with the arrows. Blue reverses horizontal moves. Use the blocks to stop one engine while the other keeps rolling. You can also click beside either engine to steer it. |
 | The First Tick | Press F or Space, or click, when the pendulum enters the ring. Find all five beats. A miss keeps your earlier catches. |
 
-**Q** undoes a move on the train, wheel and track puzzles. **H** gives a hint or toggles slow motion on the pistons and pendulum. **R** retries just that repair. When the clock starts ticking, F makes the trio wave together and Enter returns to the morning platform.
+**Q** undoes a move on the train, wheel and track puzzles. **H** gives a hint or toggles slow motion on the pistons and pendulum. **R** retries just that repair. When the clock starts ticking, press **F** to take the engine or wait a moment. The whistle brings you back to the platform.
+
+### The Last Stop
+
+Choose **Esc → Last train from Larch** to go straight to the finale. The local HTML file also supports the `#last-train` shortcut. The controls shown under each prompt can be tapped or clicked.
+
+| Replay point | What to do |
+| --- | --- |
+| Last train from Larch | Close the office with F. Walk right to the bell and ring twice with two separate presses of F. |
+| The red mitten | Answer Theo’s wave with F. When Arthur offers his hands, press F for a boost or Space to jump on your own. |
+| A perfect fit | Hold Right to roll the engine, or press F to nudge it. Left lets you back it up. |
+| Both hands | Tap the window twice with F. Wait for the little robot to look up, then press F to wave. At the title, F replays the wave and Enter returns to the beginning. |
 
 ### Morning controls
 
@@ -102,7 +113,7 @@ With Node 22 and npm, run these commands in this directory.
 - `npm ci` installs the pinned dependencies.
 - `npm run build` bundles the renderer, scene data, audio, controls and UI into identical files at `Good Morning Larch.html` for local play and `docs/index.html` for GitHub Pages. Commit the updated Pages file with gameplay changes.
 - `npm test` runs the controller tests.
-- `npm run check` uses an installed desktop Chrome to play through the full chapter, verify the handoffs through all five clock repairs, check puzzle replay and pause during the boarding jump, capture stills in `checks/` and smoke-test normal playback. The deterministic playthrough uses the same controller with a manually advanced clock.
+- `npm run check` uses an installed desktop Chrome to play through the full chapter, verify the handoffs through all five clock repairs and the final wave, check puzzle replay, test both boarding routes and pause during the boost, capture stills in `checks/` and smoke-test normal playback. The deterministic playthrough uses the same controller with a manually advanced clock.
 
 For the silent 24 fps daytime preview, use an empty `checks/journey` directory and run the following commands. The video captures the game canvas and omits the interface. The playable game has sound effects.
 
@@ -161,6 +172,13 @@ Robin’s mesh, folded wings and eight wingbeat poses come from `sources/Robin/R
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/export-robin.py
+npm run build
+```
+
+The finale uses the window scene and Pip’s two-handed wave from the film. Place game copies of `The Window.blend`, `Both Hands.blend` and `Pip - Hello.blend` in `sources/`. The exporter samples the character animation and writes `assets/finale.bin` and `assets/finale.json`. It never saves a Blender scene.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/export-finale.py
 npm run build
 ```
 
