@@ -4,6 +4,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Good Morning, Larch · The Last Stop</title>
   <style>
+    @font-face {
+      font-family: Fraunces;
+      src: url('../assets/fonts/fraunces.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Nunito;
+      src: url('../assets/fonts/nunito.woff2') format('woff2');
+      font-weight: 200 1000;
+      font-display: swap;
+    }
     * {
       box-sizing: border-box;
     }
@@ -12,8 +24,20 @@
       color: #fff6d9;
       margin: 0;
       overflow: hidden;
-      font-family: Georgia, serif;
+      font-family: Nunito, system-ui, sans-serif;
       user-select: none;
+    }
+    #tag, #goal, h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 730;
+      font-variation-settings: 'SOFT' 95, 'WONK' 1;
+      line-height: 1.18;
+    }
+    #goal {
+      font-weight: 590;
+      font-variation-settings: 'SOFT' 70, 'WONK' 1;
+      text-wrap: balance;
+      padding: 0 3vw;
     }
     canvas,
     #shade,
@@ -41,8 +65,8 @@
     small,
     #keys,
     button {
-      font: 600 clamp(10px, 1vw, 14px) system-ui;
-      letter-spacing: 0.12em;
+      font: 750 clamp(11px, 1.08vw, 15px) Nunito, system-ui, sans-serif;
+      letter-spacing: 0.035em;
     }
     #keys {
       margin-top: 1.2em;
@@ -52,7 +76,7 @@
       gap: 1.65em;
     }
     kbd {
-      font: 600 0.98em system-ui;
+      font: 850 0.98em Nunito, system-ui, sans-serif;
       display: inline-block;
       min-width: 1.8em;
       padding: 0.17em 0.45em;
@@ -77,7 +101,7 @@
     small {
       display: block;
       font-size: clamp(10px, 0.87vw, 14px);
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       margin-bottom: 0.4em;
       color: #ffedbe;
     }
@@ -97,19 +121,19 @@
     #pause {
       display: grid;
       text-align: center;
-      place-content: center;
+      place-content: safe center;
+      overflow: auto;
+      padding-block: 1.25rem;
       background: #101c20b8;
       backdrop-filter: blur(8px);
     }
     h1 {
-      font-size: clamp(32px, 5vw, 72px);
+      font-size: clamp(28px, 4vw, 57px);
       margin: 0.2em;
-      font-weight: 400;
     }
     p {
-      line-height: 2;
-      margin: 1.6em auto;
-      font: 16px/2 system-ui;
+      margin: 0.85em auto;
+      font: 600 16px/1.8 Nunito, system-ui, sans-serif;
     }
     #pause[hidden] {
       display: none;
@@ -121,17 +145,10 @@
     button:hover {
       background: #87623a;
     }
-    #pause {
-      overflow: auto;
-      place-content: safe center;
-    }
-    #pause h1 {
-      font-size: clamp(28px, 4vw, 57px);
-    }
     #pause #adventures {
-      margin-top: 1.5em;
+      margin-top: 1em;
       border-top: 1px solid #ffffff38;
-      padding-top: 1.5em;
+      padding-top: 1em;
     }
     body:has(#photo:not([hidden]):not(.filed)) canvas {
       filter: blur(10px) brightness(0.42);

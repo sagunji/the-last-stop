@@ -17,6 +17,11 @@ try {
     console.log(m.text().slice(0, 600))
   })
   await page.goto(pathToFileURL('Good Morning Larch.html').href + '#test')
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family)
+  })
+  assert.ok(fonts.includes('Fraunces') && fonts.includes('Nunito'), 'Both fonts load offline')
   const press = (key) => page.keyboard.press(key)
   const run = async (seconds, ...keys) => {
     for (const k of keys) await page.keyboard.down(k)

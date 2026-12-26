@@ -68,19 +68,38 @@ export function glow(p, x, y, z, s, color = 0xffb74f, opacity = 0.45) {
 }
 export function sign(p, x, y, z, w, h, text) {
   const short = text.length === 1 || text === '10'
-  const map = canvas(1024, 256, (c) => {
+  // Give small puzzle clues larger, simpler numerals and clear plus/minus signs.
+  const font = short
+    ? '850 196px Nunito'
+    : /^[0-9]/.test(text)
+      ? '850 178px Nunito'
+      : '750 142px Fraunces'
+  function draw(c) {
+    c.save()
     c.fillStyle = '#102e32'
     c.fillRect(0, 0, 1024, 256)
     c.strokeStyle = '#ffdb95'
     c.lineWidth = 6
     c.strokeRect(14, 14, 996, 228)
-    c.font = short ? 'bold 196px Georgia' : 'bold 142px Georgia'
+    c.font = font + ', Georgia, serif'
     c.fillStyle = '#ffedc7'
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     if (short) c.scale(3.5, 1)
     c.fillText(text, short ? 512 / 3.5 : 512, 136, 916)
-  })
+    c.restore()
+  }
+  const map = canvas(1024, 256, draw)
+  // Canvas textures need a redraw once the embedded font replaces the fallback.
+  if (!document.fonts.check(font)) {
+    document.fonts
+      .load(font)
+      .then(() => {
+        draw(map.image.getContext('2d'))
+        map.needsUpdate = true
+      })
+      .catch(() => {}) // Keep the already painted sign if the font fails.
+  }
   box(p, brass, x, y, z - 0.04, w + 0.06, h + 0.06, 0.078, 0.02)
   mesh(p, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }), x, y, z + 0.002)
 }

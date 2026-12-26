@@ -131,7 +131,7 @@ function printPhoto() {
   ctx.drawImage(src, 32, 32)
   ctx.fillStyle = '#463029'
   ctx.textAlign = 'center'
-  ctx.font = 'italic ' + Math.min(38, w / 16) + 'px Georgia'
+  ctx.font = 'italic 550 ' + Math.min(38, w / 16) + 'px Fraunces, Georgia, serif'
   ctx.fillText('Pip & Arthur   ·   Larch, October 1987', w / 2, h - 39, w - 52)
   $('photo').src = c.toDataURL('image/jpeg', 0.95)
   $('photo').hidden = false
