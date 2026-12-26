@@ -242,7 +242,22 @@ export async function adventures(page, run, press, state) {
     await run(1.12)
     assert.equal((await state()).outing.stage, stage)
     const tap = async (key) => page.locator('#keys').getByText(key, { exact: true }).click()
+    if (i === 0) {
+      // On tall screens the camera crosses the reverse shot's treeline.
+      const size = page.viewportSize()
+      await page.setViewportSize({ width: 800, height: 1024 })
+      await run(1.6, 'f')
+      await look('shut', 'portrait-office')
+      await run(2, 'ArrowRight')
+      await look('platform', 'portrait-walk')
+      await page.setViewportSize(size)
+    }
     if (i === 1) {
+      await press('r')
+      await run(0.34)
+      await look('hello', 'theo-tap')
+      await run(0.71)
+      await look('hello', 'theo-wave')
       await tap('F')
       await run(2.21)
       await tap('Space')

@@ -46,39 +46,68 @@ function theo(parent) {
   const o = group(parent, 2.97, 1.17, -1.49)
   const cloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.79 })
   const part = (k) => add(o, new T.Mesh(geometry(bytes, data[k], false), cloth))
-  const head = part('head'),
-    hand = part('hand')
+  const head = part('head')
   part('coat')
+  // Reparent the coat-local meshes without changing the Blender bind pose.
+  function joint(key, parent, base) {
+    const pivot = vec(...data.armPivots[key])
+    const bone = group(parent)
+    bone.position.copy(pivot)
+    if (base) bone.position.sub(vec(...data.armPivots[base]))
+    const mesh = part(key)
+    bone.add(mesh)
+    mesh.position.copy(pivot).negate()
+    return bone
+  }
+  const shoulder = joint('upper', o)
+  const elbow = joint('sleeve', shoulder, 'upper')
+  const wrist = joint('hand', elbow, 'sleeve')
+  const swing = new T.Quaternion()
+  const rest = data.headMotion.at(-1)
   return (s) => {
     const { stage, age, t } = s
     const hello = stage === 'hello' || stage === 'offer'
-    const time = hello
-      ? s.atWindow - 0.75
-      : stage === 'answer'
-        ? age - 2.63
-        : stage === 'coupled' || stage === 'farewell'
-          ? age
-          : 5
-    const f = clamp(time * 24, 0, 54),
-      i = Math.floor(f)
-    for (const [node, keys] of [
-      [head, data.headMotion],
-      [hand, data.handMotion],
-    ]) {
-      sample(node, keys[i], keys[Math.min(54, i + 1)], f - i)
-    }
-    const knock =
-      stage === 'hello' ? Math.max(0, 1 - Math.abs(age - 0.34) * 9, 1 - Math.abs(age - 0.71) * 9) : 0
-    hand.position.z += 0.089 * knock
+    // Raise the arm as the train brakes. The two taps lead straight into
+    // the film's wave, even when the player responds mid-gesture.
+    const time =
+      stage === 'arrival'
+        ? s.arrival - 5.75
+        : hello
+          ? s.atWindow - 0.75
+          : stage === 'answer'
+            ? age - 2.63
+            : stage === 'farewell'
+              ? age - 0.61
+              : 5
+    const lift =
+      ease((time + (hello || stage === 'arrival' ? 1.41 : 0.61)) / 0.59) *
+      (1 - ease((time - 2.01) / 0.64))
+    const f = clamp(time * 24, 0, 54)
+    const i = Math.floor(f),
+      j = Math.min(i + 1, 54)
+    const weight = ease((time + 0.51) / 0.51) * (1 - ease((time - 2.02) / 0.3))
+    sample(head, rest, rest, 0)
+    sample(head, data.headMotion[i], data.headMotion[j], f - i, weight)
+    const gesture = (at) => ease((age - at + 0.17) / 0.17) * (1 - ease((age - at) / 0.16))
+    const knock = stage === 'hello' ? gesture(0.34) + gesture(0.71) : 0
     const nod = stage === 'coupled' ? sin(PI * clamp(age / 0.76)) : 0
-    const lean = hello ? ease(s.atWindow / 0.58) * (1 - ease((s.atWindow - 1.62) / 0.82)) : 0
+    const lean = hello ? ease(s.atWindow / 0.31) * (1 - ease((s.atWindow - 1.62) / 0.82)) : 0
     o.position.z = -1.49 + 0.103 * lean
     head.rotation.y -= 0.16 * lean
     head.position.y -= 0.026 * nod
-    hand.rotation.x += 0.21 * knock
-    const still = 1 - ease((time + 0.36) / 0.34) + ease((time - 2.18) / 0.4)
-    hand.position.y -= 0.09 * still
-    hand.rotation.z += 0.09 * sin(t * 2) * still
+    // Share the original wrist arc with the elbow. Keep the cuff attached
+    // and let the forearm fold across the coat between greetings.
+    swing.fromArray(data.handMotion[i], 3).slerp(q.fromArray(data.handMotion[j], 3), f - i)
+    const down = 1 - lift
+    shoulder.rotation.set(
+      -0.08 * knock,
+      0.16 * knock + 0.12 * down - 0.17 * lift,
+      0.3 * down + 0.035 * lift,
+    )
+    elbow.rotation.set(0.36 * knock + 0.38 * down, 0.14 * down, -1.88 * down + 0.115 * lift)
+    elbow.quaternion.multiply(q.identity().slerp(swing, 0.35 * weight))
+    wrist.rotation.set(0.11 * knock, -0.18 * down, -0.19 * down)
+    wrist.quaternion.multiply(q.identity().slerp(swing, 0.65 * weight))
     head.rotation.z += 0.032 * sin(t * 2.36)
     head.rotation.x +=
       0.022 * sin(t * 1.8) +
@@ -114,7 +143,7 @@ function ticketOffice(parent) {
   box(g, teal, 0, 0.79, 0.32, 2.64, 0.14, 0.52, 0.025)
   sign(office, 0, 2.48, 0.265, 2.14, 0.54, 'LARCH')
   const shutter = group(office, 0, 2, 0.32)
-  for (let i = 0; i < 12; i++) box(shutter, teal, 0, -0.096 * (i + 0.5), 0, 2.37, 0.094, 0.068)
+  for (let i = 0; i < 12; i++) box(shutter, teal, 0, -0.096 * (i + 0.5), 0, 2.37, 0.096, 0.068)
   const plaque = group(office, 0, 1.41, 0.46)
   sign(plaque, 0, 0, 0, 1.02, 0.29, 'CLOSED')
   const pass = group(office, 0.52, 0.91, 0.56)
@@ -562,7 +591,7 @@ export function lastStop(scene, actors, robot, friend, shadow, target, eye, stat
       cy = mix(cy, 1.66, mitten)
       d = mix(d, 2.14, mitten)
       z = mix(z, -1.22, mitten)
-      side = mix(side, -0.43 + 0.34 * ease(s.atWindow / 2), mitten)
+      side = mix(side, -0.23 + 0.34 * ease(s.atWindow / 2), mitten)
       h = mix(h, -0.1, mitten)
     }
     const coupling =

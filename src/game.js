@@ -7,6 +7,7 @@ import { rainStart, rainGuide, rainTick, names } from './rain.js'
 import { afterExpress, inTransit, walk } from './journey.js'
 import { start, update, guide, titles } from './outings.js'
 import { createView } from './outing-view.js'
+import { reverseSlope } from './valley.js'
 import { film } from './film.js'
 import { advanceMotion, motionState } from './motion.js'
 import * as T from 'three'
@@ -869,6 +870,7 @@ function draw(delta) {
   // Keep the tracking camera running behind the cut. The insert never owns player input.
   const portrait = phase === 5 && train >= 3.52 && train < 5.47 && camera.aspect > 1
   if (portrait) {
+    camera.layers.enable(reverseSlope)
     const progress = (train - 3.52) / 1.95
     camera.position.set(p.x + 0.15 - 0.24 * progress, 0.466, p.z - 1.32 + 0.063 * progress)
     camera.lookAt(p.x + 0.135, 0.33, p.z)
@@ -878,6 +880,7 @@ function draw(delta) {
     portrait ? 1.23 : camera.position.distanceTo(target),
     portrait ? 1.38 : phase === 5 ? 0.62 : 1,
   )
+  if (portrait) camera.layers.disable(reverseSlope)
 }
 let accumulator = 0,
   previous = performance.now()

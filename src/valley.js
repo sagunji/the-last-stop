@@ -1,6 +1,8 @@
 import * as T from 'three'
-import { add, vec } from './art.js'
+import { add } from './art.js'
 import { skyReflections } from './surface.js'
+// Only the shot looking out of the train needs the opposite slope.
+export const reverseSlope = 1
 export function valley(scene, rnd) {
   skyReflections(scene)
   // The film's three ridges and three stands of firs, widened for the tracking camera.
@@ -68,6 +70,7 @@ export function valley(scene, rnd) {
     )
     // Back slope across the platform for the reverse angle from the train.
     const back = add(scene, face.clone(), 0, 0, -z)
+    back.layers.set(reverseSlope)
     back.rotation.y = Math.PI
     back.position.y += z < -15 ? 1.3 : 0.2
     layers.push([face.material.color, new T.Color(color), new T.Color(night)])

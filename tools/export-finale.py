@@ -40,7 +40,10 @@ origin = Vector((head.matrix_world.translation.x, 0, 0))
 origin.y = car.matrix_world.translation.y
 origin.z = car.matrix_world.translation.z
 offset = origin - car.matrix_world.translation
-parts = {'head': [], 'hand': [], 'coat': []}
+# Split the film's rigid window pose into shoulder, elbow and wrist joints.
+# Pivots are in the same coat-local game coordinates as the exported vertices.
+data['armPivots'] = {'upper': [-.184, .248, .042], 'sleeve': [-.35, .166, .20], 'hand': [-.358, .35, .251]}
+parts = {'head': [], 'hand': [], 'coat': [], 'upper': [], 'sleeve': []}
 for c in bpy.data.collections:
     if not ('The red mitten' in c.name or 'A face at' in c.name or 'Chestnut curls' in c.name or 'Duffle coat' in c.name): continue
     for o in c.objects:
@@ -54,12 +57,17 @@ for c in bpy.data.collections:
             if len(o.data.polygons) > 110:
                 m = o.modifiers.new('Game mesh', 'DECIMATE')
                 m.ratio = min(.65, max(.04, (1600 if 'Cheeks' in o.name else 210) / len(o.data.polygons)))
-        part = 'hand' if 'mitten' in c.name else 'head' if 'Duffle' not in c.name else 'coat'
+        if 'mitten' in c.name:
+            part = 'sleeve' if o.name.startswith(('Padded sleeve', 'Inside cuff', 'Turned cuff')) else 'hand'
+        elif 'Duffle' in c.name:
+            part = 'upper' if o.name == 'Raised arm' else 'coat'
+        else:
+            part = 'head'
         parts[part].append(o)
 dg = bpy.context.evaluated_depsgraph_get()
 with open('assets/finale.bin','wb') as out:
     for name, items in parts.items():
-        pivot = {'head': head, 'hand': hand, 'coat': None}[name]
+        pivot = {'head': head, 'hand': hand}.get(name)
         ref = pivot.matrix_world.copy() if pivot else Matrix.Translation(origin)
         verts, indices = {}, []
         for obj in items:
@@ -67,7 +75,7 @@ with open('assets/finale.bin','wb') as out:
             mesh = o.to_mesh()
             mesh.calc_loop_triangles()
             matrix = convert @ o.matrix_world
-            matrix.translation -= convert @ ref.translation
+            matrix.translation -= convert @ (origin if name in data['armPivots'] else ref.translation)
             normal = matrix.to_3x3().inverted_safe().transposed()
             rgb = [round(min(1, x)**(1/2.2)*255) for x in obj.active_material.diffuse_color[:3]]
             for tri in mesh.loop_triangles:
