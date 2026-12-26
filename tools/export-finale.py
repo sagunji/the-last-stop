@@ -48,6 +48,8 @@ for c in bpy.data.collections:
     if not ('The red mitten' in c.name or 'A face at' in c.name or 'Chestnut curls' in c.name or 'Duffle coat' in c.name): continue
     for o in c.objects:
         if o.hide_render or o.type not in ('CURVE','MESH') or o.name.startswith(('Strands','Herringbone')): continue
+        # The static shoulder pad duplicates the top of the moving sleeve.
+        if o.name == 'Shoulder': continue
         if o.type == 'CURVE':
             o.data.resolution_u = min(o.data.resolution_u, 4)
             o.data.bevel_resolution = 1
@@ -56,7 +58,7 @@ for c in bpy.data.collections:
                 if m.type == 'SUBSURF': m.levels = 0
             if len(o.data.polygons) > 110:
                 m = o.modifiers.new('Game mesh', 'DECIMATE')
-                m.ratio = min(.65, max(.04, (1600 if 'Cheeks' in o.name else 210) / len(o.data.polygons)))
+                m.ratio = min(.65, max(.04, (1600 if 'Cheeks' in o.name or o.name in ('Raised arm', 'Padded sleeve') else 210) / len(o.data.polygons)))
         if 'mitten' in c.name:
             part = 'sleeve' if o.name.startswith(('Padded sleeve', 'Inside cuff', 'Turned cuff')) else 'hand'
         elif 'Duffle' in c.name:
@@ -67,7 +69,7 @@ for c in bpy.data.collections:
 dg = bpy.context.evaluated_depsgraph_get()
 with open('assets/finale.bin','wb') as out:
     for name, items in parts.items():
-        pivot = {'head': head, 'hand': hand}.get(name)
+        pivot = head if name == 'head' else None
         ref = pivot.matrix_world.copy() if pivot else Matrix.Translation(origin)
         verts, indices = {}, []
         for obj in items:
@@ -75,7 +77,7 @@ with open('assets/finale.bin','wb') as out:
             mesh = o.to_mesh()
             mesh.calc_loop_triangles()
             matrix = convert @ o.matrix_world
-            matrix.translation -= convert @ (origin if name in data['armPivots'] else ref.translation)
+            matrix.translation -= convert @ ref.translation
             normal = matrix.to_3x3().inverted_safe().transposed()
             rgb = [round(min(1, x)**(1/2.2)*255) for x in obj.active_material.diffuse_color[:3]]
             for tri in mesh.loop_triangles:

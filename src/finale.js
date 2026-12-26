@@ -6,6 +6,7 @@ export const departureNames = ['Last train from Larch', 'The red mitten', 'A per
 export const doorX = -0.36
 export const seat = [1.94, 1.22, -1.23]
 export const stop = 18
+export const answerDuration = 7.55
 export const farewellDuration = 7.2
 // The camera stays on the platform after the last wave. Start from rest
 // and keep rolling past the edge of the shot before showing the title.
@@ -63,7 +64,7 @@ export function finaleTick(s, k, fx) {
   s.wave += dt
   s.greeting += dt
   s.tap += dt
-  if (stage === 'hello' || stage === 'offer') s.atWindow += dt
+  if (stage === 'hello' || stage === 'offer' || stage === 'board') s.atWindow += dt
   const t = s.age
   const crossed = (at) => t >= at && t - dt < at
   let yaw = 0.3,
@@ -209,7 +210,7 @@ export function finaleTick(s, k, fx) {
     if (crossed(3.64)) s.greeting = 0
     if (crossed(4.9)) fx('chirp')
     if (crossed(6.05)) fx('jump')
-    if (t > 7.55) {
+    if (t > answerDuration) {
       enter(s, 'farewell')
       s.greeting = 0
       s.wave = 0

@@ -8,9 +8,10 @@ import { robin } from './robin.js'
 import { geometry } from './rig.js'
 import { snowflakes } from './winter-art.js'
 import { clamp } from './physics.js'
+import { theoArm, greeting } from './theo.js'
 import { motionState } from './motion.js'
 import { ease } from './outings.js'
-import { stop, departureDistance, farewellDuration } from './finale.js'
+import { stop, departureDistance, answerDuration, farewellDuration } from './finale.js'
 import data from '../assets/finale.json'
 import bytes from '../assets/finale.bin'
 
@@ -62,52 +63,36 @@ function theo(parent) {
   const shoulder = joint('upper', o)
   const elbow = joint('sleeve', shoulder, 'upper')
   const wrist = joint('hand', elbow, 'sleeve')
-  const swing = new T.Quaternion()
+  const pose = theoArm(shoulder, elbow, wrist)
+  pose({ stage: 'rest' })
+  // His other mitten rests on the sill while he waves.
+  const other = group(o)
+  other.scale.x = -1
+  other.add(shoulder.clone())
   const rest = data.headMotion.at(-1)
   return (s) => {
     const { stage, age, t } = s
-    const hello = stage === 'hello' || stage === 'offer'
-    // Raise the arm as the train brakes. The two taps lead straight into
-    // the film's wave, even when the player responds mid-gesture.
+    pose(s)
+    const first = greeting(s)
     const time =
-      stage === 'arrival'
-        ? s.arrival - 5.75
-        : hello
-          ? s.atWindow - 0.75
-          : stage === 'answer'
-            ? age - 2.63
-            : stage === 'farewell'
-              ? age - 0.61
-              : 5
-    const lift =
-      ease((time + (hello || stage === 'arrival' ? 1.41 : 0.61)) / 0.59) *
-      (1 - ease((time - 2.01) / 0.64))
+      first !== null
+        ? first - 0.8
+        : stage === 'answer'
+          ? age - 2.68
+          : stage === 'farewell'
+            ? age - 0.15
+            : 5
     const f = clamp(time * 24, 0, 54)
     const i = Math.floor(f),
       j = Math.min(i + 1, 54)
     const weight = ease((time + 0.51) / 0.51) * (1 - ease((time - 2.02) / 0.3))
     sample(head, rest, rest, 0)
     sample(head, data.headMotion[i], data.headMotion[j], f - i, weight)
-    const gesture = (at) => ease((age - at + 0.17) / 0.17) * (1 - ease((age - at) / 0.16))
-    const knock = stage === 'hello' ? gesture(0.34) + gesture(0.71) : 0
     const nod = stage === 'coupled' ? sin(PI * clamp(age / 0.76)) : 0
-    const lean = hello ? ease(s.atWindow / 0.31) * (1 - ease((s.atWindow - 1.62) / 0.82)) : 0
+    const lean = first !== null ? ease(s.atWindow / 0.31) * (1 - ease((s.atWindow - 1.62) / 0.82)) : 0
     o.position.z = -1.49 + 0.103 * lean
     head.rotation.y -= 0.16 * lean
     head.position.y -= 0.026 * nod
-    // Share the original wrist arc with the elbow. Keep the cuff attached
-    // and let the forearm fold across the coat between greetings.
-    swing.fromArray(data.handMotion[i], 3).slerp(q.fromArray(data.handMotion[j], 3), f - i)
-    const down = 1 - lift
-    shoulder.rotation.set(
-      -0.08 * knock,
-      0.16 * knock + 0.12 * down - 0.17 * lift,
-      0.3 * down + 0.035 * lift,
-    )
-    elbow.rotation.set(0.36 * knock + 0.38 * down, 0.14 * down, -1.88 * down + 0.115 * lift)
-    elbow.quaternion.multiply(q.identity().slerp(swing, 0.35 * weight))
-    wrist.rotation.set(0.11 * knock, -0.18 * down, -0.19 * down)
-    wrist.quaternion.multiply(q.identity().slerp(swing, 0.65 * weight))
     head.rotation.z += 0.032 * sin(t * 2.36)
     head.rotation.x +=
       0.022 * sin(t * 1.8) +
@@ -452,7 +437,7 @@ export function lastStop(scene, actors, robot, friend, shadow, target, eye, stat
     const inside = s.job >= 2
     const reunion = inside ? 1 : aboard ? ease((age - 0.38) / 1.93) : 0
     const travel = stage === 'ride' ? ease(age / 2.55) : +(s.job === 3)
-    const answerTime = stage === 'answer' ? age : farewell > 0 ? 7.55 + farewell : 0
+    const answerTime = stage === 'answer' ? age : farewell > 0 ? answerDuration + farewell : 0
     const close = ease(answerTime / 2.56) * (1 - ease((answerTime - 4.5) / 1.68))
     setting(s)
     coach(s)
@@ -585,7 +570,7 @@ export function lastStop(scene, actors, robot, friend, shadow, target, eye, stat
     let z = -0.91 * reunion + 0.94 * travel - 0.94 * close + 0.58 * reaction
     // Pick up the red mitten as the carriage brakes. Let Theo's wave
     // finish across the cut back to Arthur offering both hands.
-    const mitten = ease((s.arrival - 4.09) / 1.05) * (1 - ease((s.atWindow - 1.02) / 1.02))
+    const mitten = ease((s.arrival - 4.09) / 1.05) * (1 - ease((s.atWindow - 1.54) / 1.14))
     if (mitten > 0) {
       cx = mix(cx, 2.94, mitten)
       cy = mix(cy, 1.66, mitten)
