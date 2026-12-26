@@ -8,7 +8,7 @@ Jump to [the photograph](https://sagunji.github.io/the-last-stop/#photo), [first
 
 Play in a desktop browser with WebGL 2 and a keyboard. Press **F** to wave to Arthur. Use the **arrow keys** to move, **Space** to jump and **Esc** to pause or pick a replay point. To play offline, save the single HTML file and open it in Chrome. Sound starts on the first keypress.
 
-The journey runs from the morning train to the clock tower above Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. As the northern lights fade, a blizzard sweeps across the valley and the light on the clock tower goes out.
+The journey runs from the morning train to the clock tower above Larch. The express catches Arthur’s cap in its wake. After Pip retrieves it, the pair ride the lantern line to the lookout. Their photograph develops, slips away and reveals the first drops of rain. Two taps lead them toward an abandoned railway shed. When the clockwork robin settles on Arthur’s cap, the rain turns to snow. Follow the bird out of the shed to begin the climb to the summit. Under the northern lights, Arthur kneels to tuck in Pip’s scarf. A blizzard sweeps across the valley and the light on the clock tower goes out. To replay the scene, choose **Escape → The Snowstorm → Northern lights** and let the wave finish.
 
 Press **Escape** to pause, resume, save a photograph, or choose a replay point. **The photograph** takes you to the lookout before the first drops. **First flakes** takes you to the three friends in the shed just before the snowfall. **Northern lights** starts at the summit just before the storm. **Two taps inside** picks up on the tower balcony. Each of the twenty puzzles from the rainy evening through the clock repair has its own replay button. **R** restarts the current puzzle. At the end, **Enter** starts the whole game again.
 
@@ -150,4 +150,18 @@ The exported game meshes and poses live in `assets/`. A normal rebuild does not 
 npm run build
 ```
 
-Keep all game edits and future asset variations here. The export script reads local copies and writes only game data.
+Arthur’s mesh and cap, along with both characters’ poses for the scarf scene, are in `assets/arthur.bin` and `assets/arthur.json`. To refresh them, keep the game copies of `Arthur - Rig.blend` and `Before the Storm.blend` in `sources/Arthur/` and the reference pose in `sources/Pip - Hello.blend`. Run the following commands.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/export-arthur.py
+npm run build
+```
+
+Robin’s mesh, folded wings and eight wingbeat poses come from `sources/Robin/Robin - Flight.blend`. In Blender, frames 40–48 show one complete cycle. The game uses the first eight samples, then interpolates back to the start. Head tilts, blinking and telegraph pecks follow the game clock. To refresh `assets/robin.bin` and `assets/robin.json`, run these commands.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/export-robin.py
+npm run build
+```
+
+Arthur’s wave and cupped hands use a two-bone arm solver in `src/hands.js`. To inspect the interactions, wave at the ticket office, try **Practice bell climb** and choose **Northern lights** from the pause menu.

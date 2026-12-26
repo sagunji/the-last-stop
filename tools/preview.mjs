@@ -1,5 +1,6 @@
 import { clockPlay } from './clock-play.mjs'
 import { stormPlay } from './storm-play.mjs'
+import { scarfDuration } from '../src/snow.js'
 import { snowPlay } from './snow-play.mjs'
 import { rainPlay } from './rain-play.mjs'
 // Capture the game canvas on the 120 Hz test clock. One picture per five ticks.
@@ -100,7 +101,7 @@ try {
   } else if (storm) {
     await page.keyboard.press('Escape')
     await page.locator('#northern').click()
-    await run(189)
+    await run(189 + Math.round(scarfDuration * 120))
     const read = () => page.evaluate(() => sim.state().outing)
     await stormPlay(
       (seconds, ...keys) => run(Math.round(seconds * 120), ...keys),

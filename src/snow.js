@@ -13,6 +13,25 @@ export const stops = [53.4, 57.8, 66.65, 71.8, 110]
 export const base = 0.36,
   high = 1.63,
   finish = 104.8
+// A short step in, nine seconds of performance, then time to stand and step back.
+export const scarfDuration = 12.65
+export function scarfPose(age) {
+  const time = age - 1
+  const approach = ease(age / 0.94)
+  const rise = ease((time - 9) / 1.78)
+  const leave = ease((age - 11.7) / 0.95)
+  const weight = ease((age - 0.42) / 0.58) * (1 - ease((time - 9) / 1.6))
+  return {
+    time,
+    rise,
+    weight,
+    planted: ease((time - 9) / 0.17) * (1 - ease((time - 10.45) / 0.4)),
+    near: approach - leave,
+    pace: 0.63 * Math.sin(Math.PI * (approach - leave)),
+    camera: ease(age / 1.64) * (1 - ease((time - 8.88) / 2.77)),
+    shoulder: ease((time - 6.76) / 1.11) - ease((time - 10.48) / 1.16),
+  }
+}
 const tasks = ['bells', 'ice', 'balance', 'sled', 'stars']
 export const bells = [
   [1, 3, 0, 2],
@@ -257,7 +276,11 @@ function lake(s, k, fx) {
     } else if (k.direction >= 0) {
       const move = slide(s.pos, s.got, k.direction)
       if (move.line.length) {
-        s.history.push({ pos: s.pos, got: s.got, line: [...move.line.slice(0, -1).reverse(), s.pos] })
+        s.history.push({
+          pos: s.pos,
+          got: s.got,
+          line: [...move.line.slice(0, -1).reverse(), s.pos],
+        })
         s.slide = { ...move, u: 0, from: s.pos }
         s.notice = 0
         fx('skate')
@@ -456,6 +479,11 @@ export function winterTick(s, k, fx) {
       enter(s, 'together')
       fx('chirp')
     }
+  } else if (stage === 'together' && u >= 3.4) {
+    enter(s, 'scarf')
+  } else if (stage === 'scarf') {
+    if (u >= 1 + 148 / 24 && u - dt < 1 + 148 / 24) fx('tap')
+    if (u >= 1 + 188 / 24 && u - dt < 1 + 188 / 24) fx('chirp')
   } else if (stage === 'together' && k.action) {
     s.wave = 0
     fx('chirp')
@@ -465,7 +493,7 @@ export function winterTick(s, k, fx) {
     s.ax = approach(s.ax, p.x - 1.56, dt * 2.38)
   s.pace = approach(s.pace, Math.abs(s.ax - oldA) > 0.001 && stage !== 'riding' ? 1 : 0, dt * 7)
   if (!['ice', 'path', 'flakes'].includes(stage))
-    s.heading = stage === 'riding' ? 1.11 : stage === 'together' ? -0.14 : 0.39
+    s.heading = stage === 'riding' ? 1.11 : stage === 'together' || stage === 'scarf' ? -0.14 : 0.39
   p.ground = !s.hop
   p.vy = (p.y - oldY) / dt
   const distance = stage === 'path' ? Math.hypot(p.x - old, p.z - oldZ) : 0
@@ -564,6 +592,7 @@ export function winterGuide(s) {
         [],
       ],
       aurora: ['', []],
+      scarf: ['', []],
       together: ['The first snowfall　 ·　 Larch Valley', ['F Wave']],
     }[stage]
   return [s.notice ? s.hint : info[0], info[1]]

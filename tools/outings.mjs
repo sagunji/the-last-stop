@@ -4,7 +4,7 @@ import { snowPlay } from './snow-play.mjs'
 import { rainPlay } from './rain-play.mjs'
 import assert from 'node:assert/strict'
 import { codes } from '../src/outings.js'
-import { finish } from '../src/snow.js'
+import { finish, scarfDuration } from '../src/snow.js'
 export async function adventures(page, run, press, state) {
   const look = async (stage, name) => {
     const s = (await state()).outing
@@ -110,6 +110,14 @@ export async function adventures(page, run, press, state) {
   await press('s')
   assert.equal((await savedAgain).suggestedFilename(), 'Pip and Arthur.jpg')
   await snowPlay(run, look)
+  await run(6.2)
+  await look('scarf', 'scarf')
+  await checkPause()
+  await run(2.97, 'Space')
+  await look('scarf', 'antenna')
+  await run(1.96)
+  await look('scarf', 'shoulder')
+  await run(scarfDuration - 11.13)
   await stormPlay(run, look, async () => (await state()).outing)
   await clockPlay(run, look, async () => (await state()).outing)
   await press('Enter')
@@ -171,7 +179,10 @@ export async function adventures(page, run, press, state) {
   await press('Escape')
   await page.locator('#northern').click()
   await run(3.62)
+  assert.equal((await state()).outing.stage, 'scarf')
+  await run(scarfDuration, 'Space')
   assert.equal((await state()).outing.stage, 'squall')
+  assert.ok((await state()).outing.p.ground)
   console.log('Storm replay, pause and retry passed')
   for (const [i, stage] of ['points', 'winders', 'cams', 'twins', 'pendulum'].entries()) {
     await press('Escape')

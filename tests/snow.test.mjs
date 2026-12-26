@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { rainStart } from '../src/rain.js'
 import {
   snowfall,
+  scarfPose,
+  scarfDuration,
   winterTick,
   winterGuide,
   slide,
@@ -58,6 +60,31 @@ test('Keep the shed positions and play all five adventures without loading check
   assert.equal(s.path.length, edges.length + 1)
   assert.equal(s.ending, 1)
   assert.ok(s.done)
+})
+test('The summit wave leads into one uninterrupted tuck and a grounded storm handoff', () => {
+  const s = Object.assign(snowfall(4), { stage: 'together', ending: 1 })
+  play(s, 3.3, 'f')
+  assert.equal(s.stage, 'together')
+  play(s, 0.2)
+  assert.equal(s.stage, 'scarf')
+  const events = []
+  const input = { x: 1, action: true, jump: true, direction: 1 }
+  while (s.age < scarfDuration) {
+    winterTick(s, input, (event) => events.push(event))
+    assert.deepEqual([s.p.x, s.p.y, s.p.z, s.p.ground], [stops[4], high, 0, true])
+    assert.equal(s.m.air, 0)
+    assert.deepEqual(winterGuide(s), ['', []])
+  }
+  assert.deepEqual(events, ['tap', 'chirp'])
+  for (const t of [0, scarfDuration]) {
+    const shot = scarfPose(t)
+    assert.deepEqual([shot.weight, shot.near, shot.shoulder, shot.camera], [0, 0, 0, 0])
+  }
+  for (const frame of [69, 87, 122, 131, 149, 189]) {
+    const shot = scarfPose(1 + (frame - 1) / 24)
+    assert.equal(shot.weight, 1)
+    assert.equal(shot.near, 1)
+  }
 })
 test('A missed chime or a replay keeps correct bells', () => {
   const s = snowfall()

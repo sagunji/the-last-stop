@@ -114,7 +114,7 @@ export function pip(scene) {
     neck = bones.Scarf,
     ant = bones.Antenna
   // Give the rolled wool a little clearance around the shoulder pivots.
-  neck.joint.scale.set(1.075, 1.08, 1.115)
+  const clearance = vec(1.075, 1.08, 1.115)
   const eyes = prop(head.joint, 'eyes', ...head.pivot.clone().negate().toArray()).children[0]
   const scarf = group(neck.joint, -0.106, 0, -0.02)
   const tail = prop(scarf, 'tail', ...neck.pivot.clone().negate().sub(scarf.position).toArray())
@@ -133,6 +133,10 @@ export function pip(scene) {
   function animate(p, t, m, wave, arrived, passing) {
     body.position.set(p.x, p.y + 0.001, p.z)
     body.rotation.y = m.yaw
+    body.scale.setScalar(1)
+    neck.joint.scale.copy(clearance)
+    scarf.scale.setScalar(1)
+    scarf.position.set(-0.106, 0, -0.02)
     const { pace, air, compress, travel, turn } = m
     const theta = travel * PI * 2
     const bob = 0.004 * sin(2.85 * t) + compress - pace * 0.013 * cos(2 * theta - 1.75) + pace * 0.009
@@ -250,5 +254,25 @@ export function pip(scene) {
     eyes.morphTargetInfluences[2] = smile
   }
   const wavePos = vec()
-  return { body, animate }
+  function tuck(weight, blink, wonder, smile, still) {
+    // Restore the film proportions for the fingertip and scarf contacts.
+    body.scale.setScalar(1 + 0.16 * weight)
+    body.rotation.y += (-PI / 4 - body.rotation.y) * weight
+    body.position.y += 0.001 * weight
+    // Leave room for the shoulders under the collar while keeping the
+    // free end in the exact space used to key Arthur's pinch.
+    neck.joint.scale.lerp(temp.set(1.135, 1.1, 1.155), weight)
+    const inverse = temp.setScalar(1).divide(neck.joint.scale)
+    scarf.scale.lerp(inverse, weight)
+    scarf.position.multiply(scarf.scale)
+    scarf.quaternion.slerp(qa.identity(), weight)
+    const mix = (values, i, target) => {
+      values[i] += (target - values[i]) * weight
+    }
+    mix(tail.morphTargetInfluences, 0, still)
+    mix(eyes.morphTargetInfluences, 0, blink)
+    mix(eyes.morphTargetInfluences, 1, wonder)
+    mix(eyes.morphTargetInfluences, 2, smile)
+  }
+  return { body, animate, bones, tuck }
 }

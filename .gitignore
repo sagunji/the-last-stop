@@ -13,3 +13,5 @@ builds/
 .env.*
 *.pem
 *.key
+
+__pycache__/

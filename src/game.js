@@ -1,7 +1,7 @@
 import { repair, names as repairNames, clockTick, clockGuide, floor, door } from './clock.js'
 import { clockPick } from './clock-art.js'
 import { stormNames, stormStart, stormTick, stormGuide } from './storm.js'
-import { snowNames, snowfall, winterTick, winterGuide } from './snow.js'
+import { scarfDuration, snowNames, snowfall, winterTick, winterGuide } from './snow.js'
 import { rainStart, rainGuide, rainTick, names } from './rain.js'
 import { afterExpress, inTransit, walk } from './journey.js'
 import { start, update, guide, titles } from './outings.js'
@@ -345,6 +345,7 @@ addEventListener('keydown', (e) => {
   }
   if (outing) {
     if (e.code === 'KeyR') {
+      if (outing.stage === 'scarf') return northernLights()
       visit(outing.id, outing.job)
       return
     }
@@ -409,7 +410,7 @@ function tick() {
     }
     if (outing.id >= 4) {
       const job = outing.job
-      if (outing.stage === 'together' && outing.age >= 3.4) {
+      if (outing.stage === 'scarf' && outing.age >= scarfDuration) {
         outing = stormStart(0, outing)
       }
       if (outing.stage === 'balcony' && (outing.age >= 2.46 || keys.x > 0)) {

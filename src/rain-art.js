@@ -1,3 +1,4 @@
+import { robin, perch as capPerch } from './robin.js'
 import * as T from 'three'
 import { group, vec, add, paint, mesh, box, oval, cyl, brass, iron, PI, sin, cos } from './art.js'
 import { glow, merge, sign, plank } from './world.js'
@@ -255,41 +256,7 @@ function crane(scene, g) {
     })
   }
 }
-export function robin(scene) {
-  const o = group(scene)
-  oval(o, copper, 0, 0, 0, 0.175, 0.208, 0.145)
-  oval(o, 0xe73b11, 0, -0.012, 0.072, 0.144, 0.157, 0.099)
-  oval(o, 0x492431, 0, 0.162, 0, 0.186, 0.168, 0.161)
-  oval(o, copper, 0, 0.184, 0.034, 0.179, 0.143, 0.147)
-  cyl(o, brass, 0, 0.117, 0.213, 0.001, 0.133, 0.051, 8).rotation.x = PI / 2
-  const wings = []
-  for (let d of [-1, 1]) {
-    disc(o, ink, d * 0.083, 0.196, 0.159, 0.064, 0.037)
-    halo(o, brass, d * 0.083, 0.196, 0.182, 0.059, 0.009)
-    oval(o, warm, d * 0.083, 0.196, 0.186, 0.026)
-    const wing = group(o, d * 0.142, 0.068, 0)
-    wings.push(wing)
-    for (let i = 0; i < 3; i++)
-      oval(
-        wing,
-        i === 1 ? brass : teal,
-        d * (0.035 + i * 0.027),
-        -0.087,
-        -0.072 + i * 0.065,
-        0.044,
-        0.139 - i * 0.016,
-        0.046,
-      )
-    rod(o, brass, [d * 0.052, -0.142, 0], [d * 0.052, -0.236, 0.02], 0.011)
-    box(o, brass, d * 0.052, -0.238, 0.054, 0.054, 0.02, 0.091)
-  }
-  for (let j = -1; j <= 1; j++)
-    oval(o, teal, j * 0.049, -0.054, -0.182, 0.043, 0.036, 0.17).rotation.x = -0.45
-  cyl(o, brass, 0, 0.325, 0, 0.013, 0.131)
-  oval(o, gold, 0, 0.394, 0, 0.034)
-  return { o, wings }
-}
-function shed(scene, g) {
+function shed(scene, g, cap) {
   const x = sites[4] + 0.27
   const shutter = group(scene, 42.72, 0, 0)
   for (let i = 0; i < 17; i++)
@@ -387,23 +354,16 @@ function shed(scene, g) {
         s.freed === 0
           ? Math.max(0, 1 - 12 * Math.abs(beat - 0.31)) + Math.max(0, 1 - 12 * Math.abs(beat - 0.61))
           : 0
-    const { o, wings } = bird
+    const { o } = bird
     o.visible = dot.visible = s.stage !== 'winter'
     key.rotation.z = -0.39 * peck
-    o.position.set(
-      x + 0.943 + (s.ax - x - 0.943) * u,
-      1.99 + 0.3 * u + 0.54 * flying + 0.013 * sin(s.t * 4),
-      -0.428 + 0.432 * u + 0.835 * flying,
-    )
-    o.rotation.set(0.092 + 0.54 * peck, -0.63 + 1.03 * u + 0.21 * sin(s.t * 2), 0.104 * sin(s.t * 3))
-    wings.forEach(
-      (v, i) =>
-        (v.rotation.z =
-          (i ? 1 : -1) * (0.11 + 0.27 * s.freed + flying * (1.01 + 0.97 * sin(34 * s.t)))),
-    )
-    dot.position.copy(o.position)
-    dot.position.y += 0.384
-    dot.position.z += 0.067
+    if (!o.visible) return
+    o.position.set(x + 0.943, 1.985, -0.428)
+    if (u > 0) o.position.lerp(capPerch(scene, cap), u)
+    o.position.y += 0.54 * flying
+    o.position.z += 0.835 * flying
+    o.rotation.y = -0.63 + 1.03 * u + (0.21 - 0.08 * u) * sin(s.t * (2 + u)) * (1 - peck)
+    bird.animate(s.t, flying, dot, peck)
     dot.material.opacity = 0.18 + 0.65 * peck + 0.13 * s.freed
   }
 }
@@ -475,7 +435,7 @@ function weather(scene) {
     ripple.instanceMatrix.needsUpdate = true
   }
 }
-export function rainySet(scene) {
+export function rainySet(scene, cap) {
   const g = group(scene),
     boards = plank()
   const platforms = [
@@ -554,7 +514,7 @@ export function rainySet(scene) {
     cutting(scene, g),
     pump(scene, g),
     crane(scene, g),
-    shed(scene, g),
+    shed(scene, g, cap),
   ]
   merge(g, true)
   const rain = weather(scene)

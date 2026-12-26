@@ -2,7 +2,7 @@ import { floor, rooms, step } from './clock.js'
 import { stations, rise } from './storm.js'
 import { winterSet } from './winter-art.js'
 import { rainStart } from './rain.js'
-import { stops, cell } from './snow.js'
+import { stops, cell, scarfPose } from './snow.js'
 import { rainySet } from './rain-art.js'
 import { Quaternion } from 'three'
 import { group, vec, PI, sin } from './art.js'
@@ -18,8 +18,8 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     tracks = group(scene)
   const mill = landscape(banks, false),
     railway = landscape(tracks, true)
-  const rain = rainySet(tracks)
-  const winter = winterSet(tracks, friend.hat)
+  const rain = rainySet(tracks, friend.hat)
+  const winter = winterSet(tracks, friend.hat, friend.shoulder)
   const emptyShed = rainStart(4)
   Object.assign(emptyShed, { stage: 'winter', freed: 1, lights: 31, sky: 0 })
   const parked = start(2)
@@ -55,7 +55,7 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
       emptyShed.p.x = s.p.x
     }
     rain(cold ? emptyShed : s?.id === 3 ? s : null)
-    winter(cold ? s : null, delta, x)
+    winter(cold ? s : null, delta, x, eye)
     banks.visible = x > -3 && x < 40
     // Keep the light count constant so WebGL never has to recompile Pip mid-walk.
     if (banks.visible) {
@@ -130,6 +130,7 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     const journey = stage === 'riding' || stage === 'sled'
     const departure = ease(s.season / 2.35)
     const finale = s.ending
+    const shot = stage === 'scarf' ? scarfPose(age) : null
     const lake = stage === 'ice' || (stage === 'success' && s.job === 1)
     actors.position.set(...line)
     hat.visible = false
@@ -143,13 +144,20 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     friend.animate(
       t,
       dt,
-      s.pace,
-      stage === 'together' ? s.wave : stage === 'success' ? age : 5,
+      shot?.pace ?? s.pace,
+      stage === 'together' || stage === 'scarf' ? s.wave : stage === 'success' ? age : 5,
       0.18 * finale,
       -0.19 + 0.24 * departure - 0.21 * finale,
       0,
-      stage === 'together',
+      stage === 'together' || stage === 'scarf',
     )
+    if (shot) {
+      // The Blender stage faces along the tracks. Pip stays on his mark.
+      a.rotation.y += (PI / 2 - a.rotation.y) * shot.near
+      a.position.x += (p.x - 0.92 - a.position.x) * shot.near
+      a.position.z = (p.z - 0.052) * shot.near
+      friend.tuck(robot, shot)
+    }
     let x = p.x + (stage === 'path' ? 0.53 : 0.15),
       y = s.height + 1.21,
       z = 0,
@@ -174,11 +182,24 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
       h = 0.77
       d = 7.35
       side = 0.67
-    } else if (stage === 'stars' || stage === 'aurora' || stage === 'together') {
+    } else if (stage === 'stars' || stage === 'aurora' || stage === 'together' || shot) {
       x = p.x + 0.12 - 0.9 * finale
       y = s.height + 1.488 - 0.36 * finale
       h = 0.25 - 1.05 * finale
       d = 6.76 - 0.57 * finale
+    }
+    if (shot) {
+      // One tracking move. Push in on the wool, follow Pip's gaze up to the
+      // antenna, then widen in time for Robin's landing.
+      const { time, camera: mix } = shot
+      const close = ease((time - 1.25) / 1.28) - ease((time - 6.34) / 1.04)
+      const lift = ease((time - 3.58) / 1.04) - ease((time - 6.34) / 1.04)
+      const kneel = ease((time - 0.18) / 1.45) - shot.rise
+      x += (p.x - 0.46 + close * 0.173 - x) * mix
+      y += (s.height + 0.911 - 0.227 * kneel - 0.234 * close + 0.297 * lift - y) * mix
+      h += (0.175 - 0.107 * close - h) * mix
+      d += (3.54 - kneel * 0.73 - close * 1.12 - d) * mix
+      side += (1.26 - 0.53 * close - side) * mix
     }
     const f = snap ? 1 : 1 - Math.exp(-dt * (lake ? 3.55 : 5.81))
     const aspect = Math.max(1, 1.51 / camera.aspect)
@@ -187,7 +208,7 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
     camera.position.copy(eye)
     camera.lookAt(target)
     environment(s, target.x, clock, dt)
-    present(scene, eye.distanceTo(target), lake ? 0.25 : 0.77)
+    present(scene, eye.distanceTo(target), lake ? 0.25 : 0.77 + (shot?.camera ?? 0) * 0.58)
   }
   function stormView(s, dt, camera, present, snap, clock) {
     const { stage, p, t, height, weather, ending, job } = s
@@ -402,7 +423,17 @@ export function createView(scene, actors, robot, friend, shadow, target, eye, st
       if (stage === 'home') greeting = age
       else if (!s.approach) greeting = t - 0.48
     }
-    friend.animate(t, dt, pace, greeting, crouch, look, portrait ? 0.098 : 0, stage === 'home')
+    friend.animate(
+      t,
+      dt,
+      pace,
+      greeting,
+      crouch,
+      look,
+      portrait ? 0.098 : 0,
+      stage === 'home',
+      far && !night,
+    )
     const back = home ? (stage === 'home' ? 1 : ease((age - 0.13) / 0.69)) : 0
     friend.hat.visible = night || t < 0.61 || stage === 'board' || back >= 1
     hat.visible = !friend.hat.visible

@@ -7,9 +7,10 @@ import { rod, disc, halo, lamp } from './scenery.js'
 import { lit } from './surface.js'
 import { clamp } from './physics.js'
 import { ease } from './outings.js'
-import { robin } from './rain-art.js'
+import { robin, perch as capPerch } from './robin.js'
 import {
   stops,
+  scarfPose,
   weights,
   totals,
   posts,
@@ -319,7 +320,7 @@ function snowflakes(scene) {
   const tmp = new T.Object3D()
   snowfalls.frustumCulled = false
   const fract = (v) => v - Math.floor(v)
-  return (s) => {
+  return (s, lens) => {
     snowfalls.visible = !!s
     if (!s) return
     snowfalls.material.opacity = (s.id === 6 ? s.weather : 1) * 0.84 * ease((s.season - 0.48) / 2.49)
@@ -334,6 +335,8 @@ function snowflakes(scene) {
       tmp.scale.setScalar(
         u < 50.64 && z > -1.66 && z < 1.59 ? 0 : 0.008 + 0.018 * fract(i * 0.43672) ** 3,
       )
+      // A flake passing through the lens must never cover the characters.
+      tmp.scale.multiplyScalar(ease((tmp.position.distanceToSquared(lens) - 0.28) / 1.65))
       tmp.updateMatrix()
       snowfalls.setMatrixAt(i, tmp.matrix)
     }
@@ -406,7 +409,7 @@ function skyline(scene, g) {
   cyl(g, teal, 69.57, high + 0.858, -1.02, 0.06, 1.88)
   sign(scene, 69.57, high + 1.46, -0.894, 1.39, 0.288, 'NORTHBOUND')
 }
-export function winterSet(parent, cap) {
+export function winterSet(parent, cap, shoulder) {
   const scene = group(parent),
     g = group(scene)
   skyline(scene, g)
@@ -429,18 +432,21 @@ export function winterSet(parent, cap) {
   const resting = snowfall()
   let previous = null
   const wanted = vec()
-  return (s, delta, x) => {
+  return (s, delta, x, eye) => {
     scene.visible = x > 71
     light.intensity = s ? 2.41 * ease(s.season / 2.39) : 0
     gale(s, delta)
     inside(s, delta)
     if (!scene.visible) return
-    weather(s)
+    weather(s, parent.worldToLocal(eye.clone()))
     bird.o.visible = gleam.visible = !!s
     controls.forEach((f) => f(s?.id >= 5 ? summit : (s ?? resting)))
     if (!s) return
     const { stage, t, age, p, job } = s
-    light.position.set(p.x + 0.91, s.height + 1.18, 1.271)
+    const shot = stage === 'scarf' ? scarfPose(age) : null
+    const warm = shot?.camera ?? 0
+    light.position.set(p.x + 0.91 - warm * 0.82, s.height + 1.18, 1.271)
+    light.intensity += 0.69 * warm
     light.color.setHex(s.id === 6 ? 0xffc279 : 0xffb565)
     if (s.id === 6) light.intensity += 1.38 * (1 - s.weather)
     const o = bird.o
@@ -493,7 +499,7 @@ export function winterSet(parent, cap) {
       tx = stops[4] + 0.19 + from[0] + u * (to[0] - from[0])
       ty = high + from[1] + u * (to[1] - from[1]) + 0.44 + 0.146 * sin(PI * u)
       tz = -0.47
-    } else if (stage === 'aurora' || stage === 'together') {
+    } else if (stage === 'aurora' || stage === 'together' || stage === 'scarf') {
       const v = s.ending
       tx = p.x - 0.77 - 0.79 * v
       ty = high + 1.61 + sin(PI * v) * 0.87 + 0.545 * v
@@ -502,23 +508,45 @@ export function winterSet(parent, cap) {
       fly = 1 - v
     }
     wanted.set(tx, ty, tz)
-    const perchWeight = s.id === 6 ? 0 : s.id === 5 ? 1 - s.weather : s.ending
+    const perchWeight =
+      stage === 'flakes' ? 1 - fly : s.id === 6 ? 0 : s.id === 5 ? 1 - s.weather : s.ending
     if (perchWeight) {
       // Settle back onto the same cap the robin landed on inside the shed.
-      const perch = parent.worldToLocal(cap.localToWorld(vec(0, 0.615, 0)))
+      const perch = capPerch(parent, cap)
       wanted.lerp(perch, ease((perchWeight - 0.57) / 0.43))
     }
+    const visit = shot?.shoulder ?? 0
+    const flap = sin(PI * visit)
+    o.scale.setScalar(1 - 0.4 * visit)
+    if (visit > 0) {
+      const landing = parent.worldToLocal(shoulder.getWorldPosition(vec()))
+      landing.y += 0.145
+      wanted.lerp(landing, visit)
+      wanted.x -= 0.31 * flap
+      wanted.y += 0.41 * flap
+      turn += 0.54 * visit
+      fly = flap
+    }
+    if (shot) {
+      // Lift clear of the cap before the camera closes in. Return from the
+      // lamppost side as Arthur turns his eyes toward the approaching wings.
+      const away = ease((age - 0.31) / 1.12) - ease((shot.time - 6.74) / 1.1)
+      wanted.x -= 2.43 * away
+      wanted.y += 0.64 * away + 0.32 * sin(PI * away)
+      wanted.z -= 0.72 * away
+      fly = Math.max(fly, away)
+      turn -= 1.2 * away
+    }
     const distance = o.position.distanceTo(wanted)
-    o.position.lerp(wanted, previous !== s ? 1 : 1 - Math.exp(-delta * (stage === 'stars' ? 22 : 9)))
-    previous = s
-    fly = Math.max(fly, clamp(distance * 2.5))
-    o.position.y += 0.009 * fly * sin(t * 4) * Math.min(1, delta * 60)
-    o.rotation.set(0.113, turn + 0.13 * sin(t * 3), 0.074 * sin(t * 4))
-    bird.wings.forEach(
-      (w, i) => (w.rotation.z = (i ? 1 : -1) * (0.28 + fly * (0.96 + 0.73 * sin(31 * t)))),
+    o.position.lerp(
+      wanted,
+      previous !== s || shot ? 1 : 1 - Math.exp(-delta * (stage === 'stars' ? 22 : 9)),
     )
-    gleam.position.copy(o.position)
-    gleam.position.y += 0.394
-    gleam.position.z += 0.094
+    previous = s
+    if (!shot) fly = Math.max(fly, clamp(distance * 2.5))
+    o.position.y += 0.009 * fly * sin(t * 4) * Math.min(1, delta * 60)
+    o.rotation.y = turn + 0.13 * sin(t * 3)
+    const land = shot ? Math.exp(-(((shot.time - 7.88) / 0.112) ** 2)) : 0
+    bird.animate(t, fly, gleam, 0, land)
   }
 }
