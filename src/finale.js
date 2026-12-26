@@ -34,7 +34,8 @@ export function finale(job = 0, from = null) {
     crouch: 0,
     greeting: 5,
     arrival: job ? 5 : 0,
-    atWindow: 0,
+    // A replay aboard the train has already passed Theo's arrival close-up.
+    atWindow: job >= 2 ? 5 : 0,
     door: 1,
     done: false,
   })

@@ -126,6 +126,7 @@ export async function adventures(page, run, press, state) {
   await stormPlay(run, look, async () => (await state()).outing)
   await clockPlay(run, look, async () => (await state()).outing)
   await finalePlay(run, look, async () => (await state()).outing, checkPause)
+  const endCamera = (await state()).camera
   await run(1.2, 'f')
   assert.equal((await state()).outing.stage, 'answer')
   await run(15)
@@ -249,6 +250,16 @@ export async function adventures(page, run, press, state) {
       assert.equal((await state()).outing.assisted, false)
       await run(4.5)
       assert.equal((await state()).outing.stage, 'toys')
+    }
+    if (i === 3) {
+      await run(0.4, 'f')
+      await run(1.5, 'f')
+      await run(16, 'f')
+      const replay = await state()
+      assert.equal(replay.outing.stage, 'end')
+      for (const axis of ['x', 'y', 'z']) {
+        assert.ok(Math.abs(replay.camera[axis] - endCamera[axis]) < 0.01, 'Replay framing on ' + axis)
+      }
     }
     if (i === 2) {
       for (let j = 0; j < 4; j++) {
